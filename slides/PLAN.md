@@ -170,6 +170,15 @@ Source: `slides/content.md` Token Basics, `agents/knowledge/harness-context-tuni
 - `idleCompaction` (default on): a conversation over its 200k threshold idle about 54 minutes is compacted before the 1h cache expires, so you return to a summary, not a full re-write.
 - **Diagram**: two timelines, same events (work, 15 min break, work, 40 min meeting, work). Top "TTL 5m": red "MISS: re-write" markers after both pauses. Bottom "TTL 1h": green "HIT" markers. A code chip `"promptCacheTtl": "1h"` beside the bottom timeline.
 
+#### 11b. What Breaks the Cache
+
+Added by user request 2026-12-02; deck slide 14, after "idleCompaction: true Saves the Long Lunch". Source: Claude Code docs, "How Claude Code uses prompt caching".
+
+- Table, three columns: what breaks it, why the prefix stops matching, how to avoid it.
+- Rows: idle past the TTL; switching model (also `opusplan` plan toggles, model fallback, a skill's `model:`); fast mode on/off; tool set changes (upfront MCP or plugin tools, bare deny rules without tool search); compaction; too many images; upgrading Claude Code.
+- Note: what keeps the cache: editing files, editing `CLAUDE.md` (applies after `/clear`), permission mode, output style, skills, `/rewind`, subagents, effort changes on the 5.5 models.
+- Tip: `/usage` shows the hit ratio and names the likely cause of the last miss.
+
 #### 12. `/clear`, Not `/resume`
 
 - `/resume` reloads a long history: a full cache write if it expired, plus stale context that drifts.
@@ -205,13 +214,13 @@ Source: `docs/statusline-prompt.md`.
 
 #### 15. One Line, Five Gauges
 
-- Target line, shown large in monospace: `Opus • Medium • CTX 18% • 51%(+19) 1h36m • 64%(+29) 2d10h`
+- Target line, shown large in monospace: `Opus • Medium • CTX 19.6k(54m)/20.2k • 51%(+19) 1h36m • 64%(+29) 2d10h`
 - `Opus`: model family. `Medium`: effort level.
-- `CTX 18%`: context used against the 500k compact cap (rescaled from the 1M window).
+- `CTX 19.6k(54m)/20.2k`: cached / total prompt tokens of the last request, with prompt cache time left (green 30m+, yellow 15-29m, red under 15m). Desktop notifications at 10m, 5m, and 2m left (updated 2026-12-02; was `CTX 18%`).
 - `51%(+19) 1h36m`: 5-hour limit window: quota left, surplus, time to reset.
 - `64%(+29) 2d10h`: 7-day limit window, same format.
 - Setup: paste `docs/statusline-prompt.md` into a fresh session. One `jq` script, missing fields drop cleanly.
-- **Diagram**: the line rendered big, centered, with leader lines down to 5 labeled boxes (model, effort, context, 5h window, 7d window). Surplus values tinted green as they would be in the terminal; separators bold.
+- **Diagram**: the line rendered big, centered, with leader lines down to 5 labeled boxes (model, effort, context and cache, 5h window, 7d window). Surplus values and the cache time tinted green as they would be in the terminal; separators bold.
 
 #### 16. Even-Burn Pace: Ahead or Behind?
 

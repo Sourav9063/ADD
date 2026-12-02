@@ -460,7 +460,27 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </section>
 
 <!-- 14 -->
-<section class="slide " id="s-14" aria-label="Slide 14: /clear, Not /resume">
+<section class="slide " id="s-14" aria-label="Slide 14: What Breaks the Cache">
+<div class="chip">3 · Cache</div>
+<h1>What Breaks the Cache</h1>
+<div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r">What I got</span></div><div class="body">
+<table class="cmp" style="font-size:26px" aria-label="Actions that invalidate the Claude Code prompt cache, why, and how to avoid them">
+<tr><th>Breaks it</th><th>Why the prefix stops matching</th><th class="good">Avoid it</th></tr>
+<tr><td>Idle past the TTL</td><td>The cache expires; the next turn re-writes everything</td><td class="ok"><code>"promptCacheTtl": "1h"</code></td></tr>
+<tr><td>Switching model</td><td>Each model has its own cache. Also <code>opusplan</code> plan toggles, model fallback, a skill's <code>model:</code></td><td class="ok">Pick the model at the start</td></tr>
+<tr><td>Fast mode on/off</td><td>Fast and standard speed keep separate caches</td><td class="ok">Decide at the start</td></tr>
+<tr><td>Tool set changes</td><td>Tools sit in the system prompt: upfront MCP or plugin tools, bare deny rules without tool search</td><td class="ok">Change config, then restart</td></tr>
+<tr><td>Compaction</td><td>The history is replaced by a summary</td><td class="ok"><code>/compact</code> at breaks; <code>/rewind</code> to abandon</td></tr>
+<tr><td>Too many images</td><td>The oldest images are dropped in batches</td><td class="ok">Re-share only what is needed</td></tr>
+<tr><td>Upgrading</td><td>A new version ships a new system prompt and tools</td><td class="ok">Applies on next launch only</td></tr>
+</table>
+<div class="note" style="font-size:26px"><b>Keeps the cache:</b> editing files, editing <code>CLAUDE.md</code> (applies after <code>/clear</code>), permission mode, output style, skills, <code>/rewind</code>, subagents, effort changes on the 5.5 models.</div>
+</div>
+<p class="tip"><b>Check:</b> <code>/usage</code> shows the hit ratio and names the likely cause of the last miss.</p>
+</section>
+
+<!-- 15 -->
+<section class="slide " id="s-15" aria-label="Slide 15: /clear, Not /resume">
 <div class="chip">4 · /clear</div>
 <h1><code class="hk">/clear</code>, Not <code class="hk">/resume</code></h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>One chat dragged across tasks carries stale decisions. <code>/resume</code> brings it all back, re-written if the cache expired.</div></div><div class="sc t"><h3>What I needed</h3><div>Start every task light, without losing decisions.</div></div><div class="sc a"><h3>What I changed</h3><div><code>/clear</code> after each task. Plans, knowledge, and rules live in <code>agents/</code>. <code>autoCompactWindow: 500000</code> caps the rest.</div></div><div class="sc r"><h3>What I got</h3><div>Fresh context, same decisions. I almost never use <code>/resume</code>.</div></div></div><div class="dia"><svg viewBox="0 0 1012 790" role="img" aria-label="Two lanes. The resume lane: up to 500k old history, then a cache write, then stale decisions. The clear lane: 8k prefix plus a few k of plan and knowledge reads, then fresh context with the same decisions. A bar chart compares per-turn cache reads: up to about 25k for a 500k session versus small for a fresh session.">
@@ -484,8 +504,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>From my LinkedIn:</b> “<code>/clear</code> after completing a task. Don't drag chats.”</p>
 </section>
 
-<!-- 15 -->
-<section class="slide " id="s-15" aria-label="Slide 15: Hidden Memory Splits the Team">
+<!-- 16 -->
+<section class="slide " id="s-16" aria-label="Slide 16: Hidden Memory Splits the Team">
 <div class="chip">5 · Memory</div>
 <h1>Hidden Memory Splits the Team</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>Auto memory sits in <code>~/.claude/</code>, where nobody reviews it. Same repo, same prompt, different answers.</div></div><div class="sc t"><h3>What I needed</h3><div>One memory the whole team shares.</div></div></div><div class="dia"><svg viewBox="0 0 1012 790" role="img" aria-label="Two developers, A and B, share one repository but each has a private memory folder under their home directory. The same prompt produces a blue answer for A and an orange, different answer for B, marked diverged.">
@@ -513,8 +533,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 16 -->
-<section class="slide " id="s-16" aria-label="Slide 16: Learn in the Repo, Not in Your Home Folder">
+<!-- 17 -->
+<section class="slide " id="s-17" aria-label="Slide 17: Learn in the Repo, Not in Your Home Folder">
 <div class="chip">5 · Memory</div>
 <h1>Learn in the Repo, Not in Your Home Folder</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc a"><h3>What I changed</h3><div><code>"autoMemoryEnabled": false</code>. What the agent learns goes into <code>agents/</code>, through commits and review.</div></div><div class="sc r"><h3>What I got</h3><div>Every teammate's agent learns the same thing, and I can read exactly what it learned.</div></div></div><div class="dia"><svg viewBox="0 0 1012 790" role="img" aria-label="Cycle around the repository: a correction becomes a rule written to MEMORY.md, which is committed in a pull request, then every agent on the team reads it and goes back to work. A small inset contrasts this with auto memory: one laptop, unreviewed.">
@@ -533,42 +553,42 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 17 -->
-<section class="slide " id="s-17" aria-label="Slide 17: 92% Left. Is That Good?">
+<!-- 18 -->
+<section class="slide " id="s-18" aria-label="Slide 18: 92% Left. Is That Good?">
 <div class="chip">6 · Surplus</div>
 <h1>92% Left. Is That Good?</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>“92% left” tells me nothing on its own. It does not say if I am fast or slow.</div></div><div class="sc t"><h3>What I needed</h3><div>One number that says push harder or pace myself.</div></div></div><div class="dia"><svg viewBox="0 0 1012 700" role="img" aria-label="92 percent left with 4 hours to go is healthy. 92 percent left with 20 minutes to go is a wasted window."><text x="506" y="120" text-anchor="middle" class="f64 b">92% left</text><line x1="420" y1="150" x2="250" y2="250" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><line x1="592" y1="150" x2="762" y2="250" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="20" y="270" width="460" height="150" rx="14" fill="#5fd39a" /><text x="250.0" y="337.0" text-anchor="middle" class="f28 b dk">4 hours to go</text><text x="250.0" y="373.0" text-anchor="middle" class="f28 b dk">healthy</text><rect x="532" y="270" width="460" height="150" rx="14" fill="#ff6b6b" /><text x="762.0" y="337.0" text-anchor="middle" class="f28 b dk">20 minutes to go</text><text x="762.0" y="373.0" text-anchor="middle" class="f28 b dk">wasted window</text><text x="506" y="520" text-anchor="middle" class="f36 b">same number, opposite decision</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “92% with 20 minutes to go means you wasted a window.”</p>
 </section>
 
-<!-- 18 -->
-<section class="slide " id="s-18" aria-label="Slide 18: Race a Runner Who Never Stops">
+<!-- 19 -->
+<section class="slide " id="s-19" aria-label="Slide 19: Race a Runner Who Never Stops">
 <div class="chip">6 · Surplus</div>
 <h1>Race a Runner Who Never Stops</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="stack"><div class="rowc"><div class="scs"><div class="sc a"><h3>What I changed</h3><div>Race a constant runner who burns exactly 100% in 5 hours.</div></div><div class="sc r"><h3>What I got</h3><div>Behind the pacer: push harder. Ahead of it: slow down or switch model.</div></div></div></div><div class="dia"><svg viewBox="0 0 1760 600" role="img" aria-label="Quota used over a five hour window. A pacer runs at constant speed and reaches 100 percent at five hours. Your real workload moves in bursts and stops for meetings and lunch. At 3 hours 24 minutes the pacer used 68 percent and you used 49 percent: a surplus of 19."><path d="M120 80 V520 H1430" fill="none" stroke="#a6adbb" stroke-width="3"/><text x="120" y="556" text-anchor="middle" class="f24 mu">0h</text><text x="380" y="556" text-anchor="middle" class="f24 mu">1h</text><text x="640" y="556" text-anchor="middle" class="f24 mu">2h</text><text x="900" y="556" text-anchor="middle" class="f24 mu">3h</text><text x="1160" y="556" text-anchor="middle" class="f24 mu">4h</text><text x="1420" y="556" text-anchor="middle" class="f24 mu">5h</text><text x="106" y="528.0" text-anchor="end" class="f24 mu">0%</text><text x="106" y="308.0" text-anchor="end" class="f24 mu">50%</text><text x="106" y="87.99999999999994" text-anchor="end" class="f24 mu">100%</text><text x="120" y="56" text-anchor="start" class="f26 mu">quota used</text><line x1="120" y1="520.0" x2="1420" y2="79.99999999999994" stroke="#8b93a7" stroke-width="7"/><polyline points="120,520.0 328.0,440.8 458.0,440.8 718.0,352.79999999999995 900,352.79999999999995 1004.0,304.4" fill="none" stroke="#7aa2ff" stroke-width="9" stroke-linejoin="round"/><polyline points="1004.0,304.4 1264.0,295.6 1420,203.2" fill="none" stroke="#7aa2ff" stroke-width="5" stroke-dasharray="10 10"/><line x1="1004.0" y1="228.79999999999995" x2="1004.0" y2="296.4" stroke="#5fd39a" stroke-width="10"/><line x1="1004.0" y1="314.4" x2="1004.0" y2="520" stroke="#a6adbb" stroke-width="2" stroke-dasharray="6 6"/><text x="1028.0" y="274.59999999999997" text-anchor="start" class="f36 b gr">+19 surplus</text><g transform="translate(974.0,208.79999999999995) scale(0.95)" stroke="#8b93a7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="10" cy="-100" r="13" fill="#8b93a7"/><path d="M6 -84 L0 -40"/><path d="M0 -40 L24 -22 L16 2 M0 -40 L-20 -18 L-40 -26"/><path d="M4 -76 L24 -60 L38 -72 M4 -76 L-18 -66 L-26 -48"/></g><g transform="translate(1038.0,422.4) scale(0.95)" stroke="#7aa2ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="10" cy="-100" r="13" fill="#7aa2ff"/><path d="M6 -84 L0 -40"/><path d="M0 -40 L24 -22 L16 2 M0 -40 L-20 -18 L-40 -26"/><path d="M4 -76 L24 -60 L38 -72 M4 -76 L-18 -66 L-26 -48"/></g><text x="393.0" y="476.8" text-anchor="middle" class="f26 ac">meeting</text><text x="809.0" y="388.79999999999995" text-anchor="middle" class="f26 ac">lunch</text><text x="1004.0" y="590" text-anchor="middle" class="f26 b">now: 1h36m left</text><rect x="1470" y="80" width="290" height="150" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="1615" y="130" text-anchor="middle" class="f30 b">The pacer</text><text x="1615" y="168" text-anchor="middle" class="f24 mu">constant speed</text><text x="1615" y="200" text-anchor="middle" class="f24 mu">100% at exactly 5h</text><rect x="1470" y="256" width="290" height="150" rx="14" fill="#181b22" stroke="#7aa2ff" stroke-width="3"/><text x="1615" y="306" text-anchor="middle" class="f30 b ac">You</text><text x="1615" y="344" text-anchor="middle" class="f24 mu">real workload</text><text x="1615" y="376" text-anchor="middle" class="f24 mu">bursts and stops</text><text x="1615" y="462" text-anchor="middle" class="f32 b mono gr">68 - 49 = +19</text><text x="1615" y="506" text-anchor="middle" class="f24 mu">pacer used - you used</text><text x="1760" y="590" text-anchor="end" class="f24 mu">workload shape is illustrative</text></svg></div></div></div>
 </section>
 
-<!-- 19 -->
-<section class="slide " id="s-19" aria-label="Slide 19: The Gap, Always on Screen">
+<!-- 20 -->
+<section class="slide " id="s-20" aria-label="Slide 20: The Gap, Always on Screen">
 <div class="chip">6 · Surplus</div>
 <h1>The Gap, Always on Screen</h1>
-<div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="sl" role="img" aria-label="Statusline: Opus, Medium, CTX 18%, 51% plus 19 surplus with 1 hour 36 minutes to reset, 64% plus 29 surplus with 2 days 10 hours to reset. Boxes below explain model, effort, context, 5-hour window, 7-day window.">
+<div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="sl" role="img" aria-label="Statusline: Opus, Medium, CTX 19.6k cached with 54 minutes of cache left out of 20.2k tokens, 51% plus 19 surplus with 1 hour 36 minutes to reset, 64% plus 29 surplus with 2 days 10 hours to reset. Boxes below explain model, effort, context and cache, 5-hour window, 7-day window.">
 <div class="seg" style="width:170px"><div class="txt">Opus</div><div class="st2"></div><div class="box">Model family</div></div>
 <div class="sep">•</div>
 <div class="seg" style="width:200px"><div class="txt">Medium</div><div class="st2"></div><div class="box">Effort level</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:340px"><div class="txt">CTX 18%</div><div class="st2"></div><div class="box" style="font-size:24px">Context used, against the 500k compact cap (rescaled from the 1M window)</div></div>
+<div class="seg" style="width:410px"><div class="txt" style="font-size:33px;padding:13px 0">CTX 19.6k(<span class="g">54m</span>)/20.2k</div><div class="st2"></div><div class="box" style="font-size:24px">Cached / total prompt tokens, with prompt cache time left</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:390px"><div class="txt">51%(<span class="g">+19</span>) 1h36m</div><div class="st2"></div><div class="box">5-hour window: quota left, surplus, time to reset</div></div>
+<div class="seg" style="width:370px"><div class="txt">51%(<span class="g">+19</span>) 1h36m</div><div class="st2"></div><div class="box">5-hour window: quota left, surplus, time to reset</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:390px"><div class="txt">64%(<span class="g">+29</span>) 2d10h</div><div class="st2"></div><div class="box">7-day window, same format</div></div>
+<div class="seg" style="width:370px"><div class="txt">64%(<span class="g">+29</span>) 2d10h</div><div class="st2"></div><div class="box">7-day window, same format</div></div>
 </div>
 <div class="rowc" style="margin-top:34px"><div class="scs"><div class="sc a"><h3>What I changed</h3><div>Paste <code>docs/statusline-prompt.md</code> into a fresh session. Surplus = quota left - time left: 51 - 32 = +19.</div></div><div class="sc r"><h3>What I got</h3><div>Green above +5, yellow near pace, red below -5. Read it while the agent thinks.</div></div></div></div><figure class="fig ln"><img src="statusline.png" alt="Real Claude Code statusline showing 42% left with +14 surplus"><figcaption>The real one, from my post</figcaption></figure></div>
 <p class="tip"><b>From my LinkedIn:</b> “The surplus turns a raw percentage into a decision: push harder, or pace yourself.”</p>
 </section>
 
-<!-- 20 -->
-<section class="slide " id="s-20" aria-label="Slide 20: Start the Race Before You Wake Up">
+<!-- 21 -->
+<section class="slide " id="s-21" aria-label="Slide 21: Start the Race Before You Wake Up">
 <div class="chip">6 · Surplus</div>
 <h1>Start the Race Before You Wake Up</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="stack"><div class="rowc"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>The 5-hour window starts at your first message.</div></div><div class="sc t"><h3>What I needed</h3><div>Refresh before lunch.</div></div><div class="sc a"><h3>What I changed</h3><div>A scheduled task says “Good morning” at 6 AM.</div></div><div class="sc r"><h3>What I got</h3><div>Three windows touch the workday, not two.</div></div></div></div><div class="dia"><svg viewBox="0 0 1760 460" role="img" aria-label="Day timeline from 6 AM to 9 PM with office hours 9 AM to 6 PM shaded. Without a ping, windows start at 9 AM: 9 AM to 2 PM and 2 PM to 7 PM. With a 6 AM scheduled ping, three windows: 6 to 11 AM, 11 AM to 4 PM, 4 to 9 PM.">
@@ -591,37 +611,37 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 21 -->
-<section class="slide " id="s-21" aria-label="Slide 21: 32k Tokens Before I Type a Word">
+<!-- 22 -->
+<section class="slide " id="s-22" aria-label="Slide 22: 32k Tokens Before I Type a Word">
 <div class="chip">7 · Harness</div>
 <h1>32k Tokens Before I Type a Word</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>A stock session now loads about <b>32k</b> tokens (27.6k when I first measured). Most of it is tools for features I never use.</div></div><div class="sc t"><h3>What I needed</h3><div>Keep only what I use, and pay for nothing else.</div></div><div class="sc a"><h3>What I changed</h3><div>Check interactive <code>/context</code>, turn off unused features, deny unused tools.</div></div><div class="sc r"><h3>What I got</h3><div>About 8.3k when I tuned it. Every session starts lighter, every turn re-sends less.</div></div></div><div class="dia"><svg viewBox="0 0 1012 700" role="img" aria-label="Stock prefix now 32k, 27.6k when first measured, 8.3k after tuning"><text x="0" y="50" text-anchor="start" class="f32 b">Stock, now</text><rect x="0" y="70" width="800" height="90" rx="14" fill="#ff6b6b" /><text x="820" y="130" text-anchor="start" class="f48 b rd">32k</text><text x="0" y="240" text-anchor="start" class="f32 b">Stock, first measured</text><rect x="0" y="260" width="690" height="90" rx="14" fill="#8b93a7" /><text x="710" y="320" text-anchor="start" class="f48 b">27.6k</text><text x="0" y="430" text-anchor="start" class="f32 b">After tuning</text><rect x="0" y="450" width="208" height="90" rx="14" fill="#5fd39a" /><text x="228" y="510" text-anchor="start" class="f48 b gr">8.3k</text><text x="0" y="620" text-anchor="start" class="f28 mu">21k of the first 27.6k was tool definitions</text><text x="0" y="664" text-anchor="start" class="f28 mu">Tuned reading predates the 32k stock reading</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Do not trust numbers from a blog post, including mine.”</p>
 </section>
 
-<!-- 22 -->
-<section class="slide " id="s-22" aria-label="Slide 22: What Actually Moves the Prefix">
+<!-- 23 -->
+<section class="slide " id="s-23" aria-label="Slide 23: What Actually Moves the Prefix">
 <div class="chip">7 · Harness</div>
 <h1>What Actually Moves the Prefix</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><table class="lev"><tr><th>Lever</th><th>Tokens</th><th>What to know</th></tr><tr class="hi"><td>Feature flags + deny list</td><td>about 18k</td><td>Dominant. 18.2k of 19.3k saved is the tool row</td></tr><tr class="hi"><td>Full deny list</td><td>9.4k to 10.6k</td><td>Prefix growth when cut to one entry; tools 3k to 5.1k</td></tr><tr class="hi"><td>Deny <code>Agent</code></td><td>about 1.1k</td><td>Named sessions replace subagents</td></tr><tr class="mid"><td><code>autoMemoryEnabled: false</code></td><td>about 0.7k</td><td>Opus, print mode: a hint</td></tr><tr class="mid"><td>Deny <code>ListAgents</code></td><td>about 0.4k</td><td>Kept: named sessions need it</td></tr><tr class="no"><td><code>disableBundledSkills</code></td><td>about 0.1k</td><td>Hiding skills only moves tokens between rows</td></tr><tr class="no"><td>Scoped deny: <code>Read(**/.env)</code></td><td>0</td><td>Blocks use, saves nothing</td></tr><tr class="no"><td>Theme, effort, model, env, hooks</td><td>0</td><td>Free in the prefix: tune them for behavior</td></tr></table></div><p class="tip"><b>Note:</b> per-flag savings are unmeasured.</p>
 </section>
 
-<!-- 23 -->
-<section class="slide " id="s-23" aria-label="Slide 23: Same Model Recheck: 25k to 6.8k">
+<!-- 24 -->
+<section class="slide " id="s-24" aria-label="Slide 24: Same Model Recheck: 25k to 6.8k">
 <div class="chip">7 · Harness</div>
 <h1>Same Model Recheck: 25k to 6.8k</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Trusting print mode, I removed the flags it scored at zero. The prefix jumped back to 23.6k.</div></div><div class="sc t"><h3>What I needed</h3><div>A fair before and after, on one model.</div></div><div class="sc a"><h3>What I changed</h3><div>Re-measured interactively on Opus 5.5 (2.1.280).</div></div><div class="sc r"><h3>What I got</h3><div>Same project: about 25k to 6.8k, <b>73% lighter</b>. The old 27.6k to 8.3k pair was Opus 5.</div></div></div><div class="dia"><svg viewBox="0 0 1012 720" role="img" aria-label="Bars of session totals on Opus 5.5: no settings 25k, stripped 23.6k, full config with Agent allowed 9.2k, full config with Agent denied 6.8k"><text x="0" y="60" text-anchor="start" class="f30 b">No settings</text><rect x="0" y="78" width="825" height="64" rx="8" fill="#8b93a7" /><text x="843" y="122" text-anchor="start" class="f36 b">~25k</text><text x="0" y="215" text-anchor="start" class="f30 b">Stripped by print-mode numbers</text><rect x="0" y="233" width="778.8000000000001" height="64" rx="8" fill="#ff6b6b" /><text x="796.8000000000001" y="277" text-anchor="start" class="f36 b">~23.6k</text><text x="0" y="370" text-anchor="start" class="f30 b">Full config, Agent allowed</text><rect x="0" y="388" width="303.59999999999997" height="64" rx="8" fill="#7aa2ff" /><text x="321.59999999999997" y="432" text-anchor="start" class="f36 b">~9.2k</text><text x="0" y="525" text-anchor="start" class="f30 b">Full config, Agent denied</text><rect x="0" y="543" width="224.4" height="64" rx="8" fill="#5fd39a" /><text x="242.4" y="587" text-anchor="start" class="f36 b">~6.8k</text><text x="0" y="690" text-anchor="start" class="f26 mu">25k and 6.8k: one project. 23.6k and 9.2k: this repository.</text></svg></div></div></div>
 </section>
 
-<!-- 24 -->
-<section class="slide " id="s-24" aria-label="Slide 24: The Settings I Would Copy First">
+<!-- 25 -->
+<section class="slide " id="s-25" aria-label="Slide 25: The Settings I Would Copy First">
 <div class="chip">7 · Harness</div>
 <h1>The Settings I Would Copy First</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="sets three"><div class="set hot"><h3>Keep the cache warm</h3><p class=""><code>promptCacheTtl: "1h"</code><span>survives breaks</span></p><p class="pick"><code>idleCompaction: true</code><span>compacts before the cache dies</span></p><p class=""><code>autoCompactWindow: 500000</code><span>caps the 1M window</span></p></div><div class="set "><h3>Slow context growth</h3><p class=""><code>bashOutputMaxChars: 8000</code><span>default is 30000</span></p><p class=""><code>respondToBashCommands: false</code><span>! output, no reply</span></p><p class=""><code>hooks: rtk</code><span>condenses Bash output</span></p></div><div class="set "><h3>Drop unused features</h3><p class=""><code>disableWorkflows: true</code><span>no workflow tools</span></p><p class=""><code>disableAgentView: true</code><span>no agent view</span></p><p class=""><code>enableArtifact: false</code><span>no artifact tools</span></p><p class=""><code>disableClaudeAiConnectors: true</code><span>no connector tools</span></p></div><div class="set "><h3>Deny unused tools</h3><p class=""><code>deny: "Agent"</code><span>named sessions do this job</span></p><p class=""><code>deny: "Read(**/.env)"</code><span>a speed bump, not a lock</span></p><p class=""><code>never deny: ToolSearch, TaskStop</code><span>load tools, stop background Bash</span></p></div><div class="set "><h3>Same for the team</h3><p class=""><code>autoMemoryEnabled: false</code><span>no hidden notes</span></p><p class=""><code>plansDirectory: "./agents/plans"</code><span>plans live in the repo</span></p></div><div class="set "><h3>Keep me in control</h3><p class=""><code>isolatePeerMachines: true</code><span>ask before messages leave</span></p><p class=""><code>autoContinueAtUsageLimit: false</code><span>never resumes alone</span></p><p class=""><code>switchModelsOnFlag: false</code><span>I pick the model</span></p></div></div></div><p class="tip"><b>Note:</b> <code>idleCompaction</code> defaults to <code>true</code>; my <code>settings.json</code> relies on that.</p>
 </section>
 
-<!-- 25 -->
-<section class="slide " id="s-25" aria-label="Slide 25: Cut, Don't Cache">
+<!-- 26 -->
+<section class="slide " id="s-26" aria-label="Slide 26: Cut, Don't Cache">
 <div class="chip">7 · Harness</div>
 <h1>Cut, Don't Cache</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Caching makes tokens cheaper. It never makes them free.</div></div><div class="sc t"><h3>What I needed</h3><div>Send less in the first place.</div></div><div class="sc a"><h3>What I changed</h3><div>Cap Bash output, condense with <code>rtk</code>, skip replies to <code>!</code> commands.</div></div><div class="sc r"><h3>What I got</h3><div>Less enters context on every turn, for the rest of the session.</div></div></div><div class="dia"><svg viewBox="0 0 832 790" role="img" aria-label="Left: cost formula, N times 2 on a miss with the 1-hour cache plus N times 0.05 times turns, on Opus 5.5. Right: a funnel narrowing Bash output of 30k characters through the rtk hook and bashOutputMaxChars 8k to what enters context.">
@@ -638,16 +658,16 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 26 -->
-<section class="slide " id="s-26" aria-label="Slide 26: Skill + CLI Over MCP">
+<!-- 27 -->
+<section class="slide " id="s-27" aria-label="Slide 27: Skill + CLI Over MCP">
 <div class="chip">7 · Harness</div>
 <h1>Skill + CLI Over MCP</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Every MCP server adds tools, a process, and a client to depend on. Even deferred tools keep their names in context.</div></div><div class="sc t"><h3>What I needed</h3><div>The capability, without carrying it in every session.</div></div><div class="sc a"><h3>What I changed</h3><div>A <b>CLI</b> does the work; a <b>skill</b> teaches when and how. Only its description is listed; the body loads when needed.</div></div><div class="sc r"><h3>What I got</h3><div>Smaller prefix, filtered output, scripts I can replay, and the same command for any agent or me. MCP stays for tools with no good CLI.</div></div></div><div class="dia"><svg viewBox="0 0 1012 760" role="img" aria-label="MCP lists tool names and loads definitions on use, runs a server, returns results up to a cap and needs an MCP client. Skill plus CLI loads a one-line description, uses a command, filters output and works for any shell agent."><text x="240" y="44" text-anchor="middle" class="f32 b rd">MCP server</text><text x="772" y="44" text-anchor="middle" class="f32 b gr">Skill + CLI</text><rect x="0" y="70" width="484" height="84" rx="14" fill="#2a2f3b" stroke="#ff6b6b" stroke-width="3"/><text x="242" y="122" text-anchor="middle" class="f28">Tool names, definitions on use</text><rect x="0" y="174" width="484" height="84" rx="14" fill="#2a2f3b" stroke="#ff6b6b" stroke-width="3"/><text x="242" y="226" text-anchor="middle" class="f28">A server to run and configure</text><rect x="0" y="278" width="484" height="84" rx="14" fill="#2a2f3b" stroke="#ff6b6b" stroke-width="3"/><text x="242" y="330" text-anchor="middle" class="f28">Results in context, up to a cap</text><rect x="0" y="382" width="484" height="84" rx="14" fill="#2a2f3b" stroke="#ff6b6b" stroke-width="3"/><text x="242" y="434" text-anchor="middle" class="f28">Needs an MCP client</text><rect x="528" y="70" width="484" height="84" rx="14" fill="#5fd39a" /><text x="770" y="122" text-anchor="middle" class="f28 b dk">One-line skill description</text><rect x="528" y="174" width="484" height="84" rx="14" fill="#5fd39a" /><text x="770" y="226" text-anchor="middle" class="f28 b dk">A command already installed</text><rect x="528" y="278" width="484" height="84" rx="14" fill="#5fd39a" /><text x="770" y="330" text-anchor="middle" class="f28 b dk">Pipe, filter, or save to a file</text><rect x="528" y="382" width="484" height="84" rx="14" fill="#5fd39a" /><text x="770" y="434" text-anchor="middle" class="f28 b dk">Any agent with a shell, and me</text><rect x="0" y="510" width="1012" height="200" rx="14" fill="#181b22" stroke="#2c313c" stroke-width="2"/><text x="506" y="560" text-anchor="middle" class="f30 b ac">skill: knows when and how</text><text x="506" y="606" text-anchor="middle" class="f30 b gr">CLI: does the work</text><text x="506" y="668" text-anchor="middle" class="f28 mono mu">playwright-cli · gh · rtk</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “You don't need all those MCPs; they cost tokens.”</p>
 </section>
 
-<!-- 27 -->
-<section class="slide " id="s-27" aria-label="Slide 27: On a Subscription, Context Size Wins">
+<!-- 28 -->
+<section class="slide " id="s-28" aria-label="Slide 28: On a Subscription, Context Size Wins">
 <div class="chip">7 · Harness</div>
 <h1>On a Subscription, Context Size Wins</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>A session at the 500k cap pays about 25k per turn in cache reads.</div></div><div class="sc t"><h3>What I needed</h3><div>Know which lever to pull first.</div></div><div class="sc a"><h3>What I changed</h3><div><b>1</b> <code>/clear</code> + auto compact. <b>2</b> Model: Opus 5.5 costs 2x Sonnet 5.5 per token on API pricing. <b>3</b> Flags + deny list: about 18k off every session.</div></div><div class="sc r"><h3>What I got</h3><div>Biggest cost handled first. Editing <code>CLAUDE.md</code> makes new sessions re-write the project cache, so batch it. Unverified: how plans weight cache reads.</div></div></div><div class="dia"><svg viewBox="0 0 892 790" role="img" aria-label="Podium of three levers: first, clear plus auto compact; second, model choice; third, feature flags. A red note says edit guidance in batches.">
@@ -659,8 +679,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 28 -->
-<section class="slide s-sec" id="s-28" aria-label="Slide 28: Don't Be a Slave to a Model">
+<!-- 29 -->
+<section class="slide s-sec" id="s-29" aria-label="Slide 29: Don't Be a Slave to a Model">
 <div class="chip">8 · Workflow</div>
 <h1>Don't Be a Slave to a Model</h1>
 
@@ -681,8 +701,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 
 </section>
 
-<!-- 29 -->
-<section class="slide " id="s-29" aria-label="Slide 29: Five Skills, One System">
+<!-- 30 -->
+<section class="slide " id="s-30" aria-label="Slide 30: Five Skills, One System">
 <div class="chip">8 · Workflow</div>
 <h1>Five Skills, One System</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Take one away and something breaks: long reports, surprise diffs, unproven “done”, duplicates, lost decisions, repeated corrections.</div></div><div class="sc t"><h3>What I needed</h3><div>The same senior-level discipline from any model, any harness, any teammate.</div></div><div class="sc a"><h3>What I changed</h3><div>Five small skills in the repo. One owner per concern: <b>how it talks, decides, writes, plans, and learns</b>. They trigger by themselves.</div></div><div class="sc r"><h3>What I got</h3><div>CLAUDE.md says what the project is; the skills say <b>how good work is done</b>. Change the model and that stays.</div></div></div><div class="dia"><svg viewBox="0 0 1012 790" role="img" aria-label="Layered architecture. Top band: communication spans everything. Middle: engineering decides scope and shapes coding. Left pillar spec-driven-development, right pillar project-memory, both feeding the middle. Foundation: the repository.">
@@ -700,8 +720,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>From my LinkedIn:</b> “Assume every change will be rigorously reviewed by a senior engineer.”</p>
 </section>
 
-<!-- 30 -->
-<section class="slide " id="s-30" aria-label="Slide 30: Why Communication Is a Skill">
+<!-- 31 -->
+<section class="slide " id="s-31" aria-label="Slide 31: Why Communication Is a Skill">
 <div class="chip">8 · Workflow</div>
 <h1>Why Communication Is a Skill</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>The report is all I see before I approve. Long reports bury it, and output is the priciest token.</div></div><div class="sc t"><h3>What I needed</h3><div>Decide, act, or verify from the first line.</div></div><div class="sc a"><h3>What I changed</h3><div>Outcome first, then why it matters. Detail only when it helps me decide. Exact commands, numbers, and errors stay intact.</div></div><div class="sc r"><h3>What I got</h3><div>I approve faster. Chat is compressed; code, docs, commits, and reviews never are.</div></div></div><div class="dia"><div class="bubs" role="img" aria-label="Two message bubbles. Default: a long message of about twelve lines. Communication skill: one short message, 'Build fixed. Root cause: server-only module reached a Client Component via app/(dashboard)/layout.tsx:12. Run bun run build to confirm.' Orange bars below show output tokens, long versus short, illustrative.">
@@ -714,8 +734,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div></div></div>
 </section>
 
-<!-- 31 -->
-<section class="slide " id="s-31" aria-label="Slide 31: Questions Are Read-Only">
+<!-- 32 -->
+<section class="slide " id="s-32" aria-label="Slide 32: Questions Are Read-Only">
 <div class="chip">8 · Workflow</div>
 <h1>Questions Are Read-Only</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>I ask “should we?” or “how hard is it?” and get a diff I never asked for.</div></div><div class="sc t"><h3>What I needed</h3><div>Think out loud without triggering edits.</div></div><div class="sc a"><h3>What I changed</h3><div>A question gets an <b>answer, not a write</b>. Even for a trivial fix: answer, offer, wait for approval.</div></div><div class="sc r"><h3>What I got</h3><div>No surprise diffs, no tokens spent undoing them, and design talks stay design talks.</div></div></div><div class="dia"><svg viewBox="0 0 1012 790" role="img" aria-label="Decision diamond: is it a question? Yes: answer, offer, wait for approval, with a crossed-out pencil meaning no edits. No, it is an instruction: act, edits allowed.">
@@ -733,8 +753,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 32 -->
-<section class="slide " id="s-32" aria-label="Slide 32: Engineering: Judgment Before Code">
+<!-- 33 -->
+<section class="slide " id="s-33" aria-label="Slide 33: Engineering: Judgment Before Code">
 <div class="chip">8 · Workflow</div>
 <h1>Engineering: Judgment Before Code</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Agents start typing before they know the seam, the consumers, or the risk.</div></div><div class="sc t"><h3>What I needed</h3><div>Senior judgment: what to build, how far, when it is done.</div></div><div class="sc a"><h3>What I changed</h3><div>Find the seam and its consumers. Map trust boundaries, failures, idempotency, rollback. Surgical edits. Claim passes only from actual runs.</div></div><div class="sc r"><h3>What I got</h3><div>Every changed line traces to the request, and “done” comes with evidence.</div></div></div><div class="dia"><svg viewBox="0 0 952 790" role="img" aria-label="Left: priority stack, widest first: 1 correctness and security, 2 explicit requirements, 3 local consistency, 4 simplicity, 5 brevity. Right: a road with two guardrails, engineering (scope, verification) and coding (craft, tests), and a car labeled agent in the lane.">
@@ -755,30 +775,30 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>From my LinkedIn:</b> “YOU ARE RESPONSIBLE, NOT THE AGENTS.”</p>
 </section>
 
-<!-- 33 -->
-<section class="slide " id="s-33" aria-label="Slide 33: Coding: Craft in Every Line">
+<!-- 34 -->
+<section class="slide " id="s-34" aria-label="Slide 34: Coding: Craft in Every Line">
 <div class="chip">8 · Workflow</div>
 <h1>Coding: Craft in Every Line</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="craft"><div class="set"><h3>Flow</h3><div>Guard clauses, one abstraction level, no magic numbers</div></div><div class="set"><h3>Naming</h3><div>Intent, not mechanism. Comments only say why</div></div><div class="set"><h3>Data</h3><div>Illegal states unrepresentable. Parse at the boundary. No <code>any</code></div></div><div class="set"><h3>Errors</h3><div>Handle or propagate, keep the cause, stable codes</div></div><div class="set"><h3>Concurrency</h3><div>No shared mutable state, honor cancellation, no sleeps</div></div><div class="set"><h3>Structure</h3><div>Search before adding. Extend the owner, no parallel copy</div></div><div class="set"><h3>Smells</h3><div>Named heuristics: Feature Envy, Shotgun Surgery, and more</div></div><div class="set"><h3>Restraint</h3><div>YAGNI, boring tech, N+1 is a defect</div></div><div class="set"><h3>Testing</h3><div>Behavior at the seam. Red, green, refactor</div></div><div class="set"><h3>Security</h3><div>Server-side checks, parameterize, fail closed</div></div></div><div class="sc r" style="margin-top:22px"><h3>What I got</h3><div><code>engineering</code> decides scope, <code>coding</code> shapes the lines. When two rules collide, the priority order in <code>engineering</code> settles it.</div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Agents are lazy: magic numbers, duplicate functions, ignored design principles. Check and sanitize.”</p>
 </section>
 
-<!-- 34 -->
-<section class="slide " id="s-34" aria-label="Slide 34: Two Skills Hold the Engineering Core">
+<!-- 35 -->
+<section class="slide " id="s-35" aria-label="Slide 35: Two Skills Hold the Engineering Core">
 <div class="chip">8 · Workflow</div>
 <h1>Two Skills Hold the Engineering Core</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a">What I changed</span><span class="r on">What I got</span></div><div class="body"><table class="lev tight"><tr><th>Practice</th><th>Also taught by</th><th>Where ADD keeps it</th></tr><tr class="hi"><td>Proof before “done”</td><td style="font-weight:500;color:var(--muted)">Superpowers, pstack</td><td><b>engineering</b></td></tr><tr class="hi"><td>Red-green-refactor, behavior tests</td><td style="font-weight:500;color:var(--muted)">Superpowers, Pocock, pstack</td><td><b>coding</b></td></tr><tr class="hi"><td>Deep modules, seams</td><td style="font-weight:500;color:var(--muted)">Pocock</td><td><b>engineering</b></td></tr><tr class="hi"><td>Types and boundary discipline</td><td style="font-weight:500;color:var(--muted)">pstack</td><td><b>coding</b></td></tr><tr class="hi"><td>Smallest change, delete first</td><td style="font-weight:500;color:var(--muted)">pstack</td><td><b>engineering + coding</b></td></tr><tr class="hi"><td>Blast radius, idempotency, benchmarks</td><td style="font-weight:500;color:var(--muted)">pstack</td><td><b>engineering</b></td></tr><tr class="mid"><td>Specs, plans, tickets</td><td style="font-weight:500;color:var(--muted)">Superpowers, Pocock</td><td><b>spec-driven-development</b></td></tr><tr class="mid"><td>Learning from mistakes</td><td style="font-weight:500;color:var(--muted)">Pocock, pstack</td><td><b>project-memory</b></td></tr><tr class="mid"><td>Root-cause debugging</td><td style="font-weight:500;color:var(--muted)">Superpowers, Pocock, pstack</td><td><b>diagnosing-bugs (review group)</b></td></tr><tr class="no"><td>Subagent fan-out, worktrees, grilling, handoff</td><td style="font-weight:500;color:var(--muted)">all three, in parts</td><td><b>left out on purpose</b></td></tr></table></div><p class="tip"><b>Checked:</b> pstack, Matt Pocock, and Superpowers READMEs plus my own comparison. Principles covered, not a copy of every skill.</p>
 </section>
 
-<!-- 35 -->
-<section class="slide " id="s-35" aria-label="Slide 35: We Have CLAUDE.md. Why MEMORY.md?">
+<!-- 36 -->
+<section class="slide " id="s-36" aria-label="Slide 36: We Have CLAUDE.md. Why MEMORY.md?">
 <div class="chip">8 · Workflow</div>
 <h1>We Have CLAUDE.md. Why MEMORY.md?</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Rules change after every correction. CLAUDE.md sits in the cached prefix, so each edit misses the project layer in every later session.</div></div><div class="sc t"><h3>What I needed</h3><div>Learn all day without re-paying the cache.</div></div><div class="sc a"><h3>What I changed</h3><div>Keep CLAUDE.md short and stable. The agent reads <code>agents/MEMORY.md</code> on demand and writes rules there. No <code>@import</code>: that puts it back in the prefix.</div></div><div class="sc r"><h3>What I got</h3><div>Rules grow, the cache stays warm, and the team reviews them.</div></div></div><div class="dia"><svg viewBox="0 0 1012 760" role="img" aria-label="Editing CLAUDE.md changes the cached prefix so later chats rewrite the project and session layers. Editing MEMORY.md leaves the prefix untouched."><text x="0" y="40" text-anchor="start" class="f32 b rd">Put every correction in CLAUDE.md</text><rect x="0" y="64" width="300" height="110" rx="14" fill="#5fd39a" /><text x="150.0" y="111.0" text-anchor="middle" class="f28 b dk">System</text><text x="150.0" y="147.0" text-anchor="middle" class="f28 b dk">cached</text><rect x="316" y="64" width="340" height="110" rx="14" fill="#ff6b6b" /><text x="486.0" y="111.0" text-anchor="middle" class="f28 b dk">CLAUDE.md</text><text x="486.0" y="147.0" text-anchor="middle" class="f28 b dk">edited</text><rect x="672" y="64" width="340" height="110" rx="14" fill="#ff6b6b" /><text x="842.0" y="111.0" text-anchor="middle" class="f28 b dk">Messages</text><text x="842.0" y="147.0" text-anchor="middle" class="f28 b dk">re-written</text><text x="0" y="222" text-anchor="start" class="f28 rd">later chats miss the project layer and all after it</text><text x="0" y="330" text-anchor="start" class="f32 b gr">Put it in agents/MEMORY.md</text><rect x="0" y="354" width="300" height="110" rx="14" fill="#5fd39a" /><text x="150.0" y="401.0" text-anchor="middle" class="f28 b dk">System</text><text x="150.0" y="437.0" text-anchor="middle" class="f28 b dk">cached</text><rect x="316" y="354" width="340" height="110" rx="14" fill="#5fd39a" /><text x="486.0" y="401.0" text-anchor="middle" class="f28 b dk">CLAUDE.md</text><text x="486.0" y="437.0" text-anchor="middle" class="f28 b dk">unchanged</text><rect x="672" y="354" width="340" height="110" rx="14" fill="#7aa2ff" /><text x="842.0" y="401.0" text-anchor="middle" class="f28 b dk">reads MEMORY.md</text><text x="842.0" y="437.0" text-anchor="middle" class="f28 b dk">into messages</text><text x="0" y="512" text-anchor="start" class="f28 gr">the cached prefix survives every new rule</text><rect x="0" y="570" width="1012" height="150" rx="14" fill="#181b22" stroke="#2c313c" stroke-width="2"/><text x="506" y="628" text-anchor="middle" class="f30 b og">CLAUDE.md: stable, written by people</text><text x="506" y="680" text-anchor="middle" class="f30 b gr">MEMORY.md: growing, learned from corrections</text></svg></div></div></div>
 </section>
 
-<!-- 36 -->
-<section class="slide " id="s-36" aria-label="Slide 36: Corrections Become Rules">
+<!-- 37 -->
+<section class="slide " id="s-37" aria-label="Slide 37: Corrections Become Rules">
 <div class="chip">8 · Workflow</div>
 <h1>Corrections Become Rules</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>I explain the same thing to a new session, again.</div></div><div class="sc t"><h3>What I needed</h3><div>Correct it once, for the whole team.</div></div><div class="sc a"><h3>What I changed</h3><div>Fix the work, record the rule (not the incident) in one line, apply it at once. Compress past about 50 lines.</div></div><div class="sc r"><h3>What I got</h3><div>A repeat is a memory failure: find out why the rule did not work, or turn it into a lint or test.</div></div></div><div class="dia"><svg viewBox="0 0 932 790" role="img" aria-label="Four-step cycle: notice the signal, fix the work, write the rule, apply it, then back to the start. A red badge on the return arrow says repeat means memory failure. A diff line shows the example rule: do not use em dashes anywhere in repository prose.">
@@ -798,53 +818,53 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 37 -->
-<section class="slide " id="s-37" aria-label="Slide 37: Plan in Files, Not in a Mode">
+<!-- 38 -->
+<section class="slide " id="s-38" aria-label="Slide 38: Plan in Files, Not in a Mode">
 <div class="chip">8 · Workflow</div>
 <h1>Plan in Files, Not in a Mode</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>A plan that lives in chat dies at <code>/clear</code>, and “implement the feature” is not checkable.</div></div><div class="sc t"><h3>What I needed</h3><div>A plan another session can pick up cold.</div></div><div class="sc a"><h3>What I changed</h3><div><code>spec-driven-development</code> writes it to <code>agents/plans/</code>: numbered criteria, decisions, owned questions, tasks with their own check.</div></div><div class="sc r"><h3>What I got</h3><div>It survives <code>/clear</code>, sessions, and teammates. A failed step costs one task; criteria change only with my approval.</div></div></div><div class="dia"><svg viewBox="0 0 1012 770" role="img" aria-label="A plan file with status, goal and acceptance criteria, decisions, open questions, risks, and ordered tasks with checkpoints"><rect x="0" y="0" width="1012" height="690" rx="14" fill="#181b22" stroke="#7aa2ff" stroke-width="3"/><text x="34" y="52" class="f28 mono mu"># plan: agents/plans/x.md</text><text x="34" y="102" class="f28 mono yl">Status: task 2 of 3</text><text x="34" y="152" class="f28 b">Goal + acceptance criteria</text><text x="70" y="202" class="f28 mono">1. [ ] observable, checkable</text><text x="70" y="252" class="f28 mono">2. [ ] observable, checkable</text><text x="34" y="302" class="f28 b">Decisions: chosen + why</text><text x="34" y="352" class="f28 b">Open questions</text><text x="70" y="402" class="f28 mono">Q1: owner, blocks, recommend</text><text x="34" y="452" class="f28 b">Risks + the check that settles each</text><text x="34" y="502" class="f28 b">Tasks</text><text x="70" y="552" class="f28 mono gr">1. done: checkpoint passed</text><text x="70" y="602" class="f28 mono yl">2. in progress</text><text x="70" y="652" class="f28 mono">3. needs 2</text><text x="506" y="742" text-anchor="middle" class="f30 b gr">ready when a fresh implementer needs no design choice</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Plan first, review the plan, then execute.”</p>
 </section>
 
-<!-- 38 -->
-<section class="slide " id="s-38" aria-label="Slide 38: Inside agents/knowledge/">
+<!-- 39 -->
+<section class="slide " id="s-39" aria-label="Slide 39: Inside agents/knowledge/">
 <div class="chip">8 · Workflow</div>
 <h1>Inside <code class="hk">agents/knowledge/</code></h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Code shows what, never why. A fresh agent re-explores and can retry what already failed. My tuning sweeps did.</div></div><div class="sc t"><h3>What I needed</h3><div>Keep what is costly to rediscover. Pay for it once.</div></div><div class="sc a"><h3>What I changed</h3><div>One file per topic. Extend before adding. Load only the topic at hand. Delete what code no longer supports.</div></div><div class="sc r"><h3>What I got</h3><div>A new session, model, or teammate reads a few thousand tokens instead of exploring.</div></div></div><div class="dia"><svg viewBox="0 0 1012 760" role="img" aria-label="The knowledge folder holds one file per topic. Real files from this repository, and what does and does not belong."><rect x="0" y="0" width="1012" height="390" rx="14" fill="#181b22" stroke="#5fd39a" stroke-width="3"/><text x="30" y="52" text-anchor="start" class="f32 b mono gr">agents/knowledge/</text><text x="60" y="104" text-anchor="start" class="f26 b mono">harness-context-tuning.md</text><text x="60" y="136" text-anchor="start" class="f24 mu">settings, measurements, dead ends</text><text x="60" y="176" text-anchor="start" class="f26 b mono">external-guidance-synthesis.md</text><text x="60" y="208" text-anchor="start" class="f24 mu">adopted, deferred, rejected</text><text x="60" y="248" text-anchor="start" class="f26 b mono">agent-guidance-rationale.md</text><text x="60" y="280" text-anchor="start" class="f24 mu">why the guidance is shaped so</text><text x="60" y="320" text-anchor="start" class="f26 b mono">trigger-evaluations.md</text><text x="60" y="352" text-anchor="start" class="f24 mu">do the skills fire when they should</text><rect x="0" y="414" width="496" height="340" rx="14" fill="#181b22" stroke="#5fd39a" stroke-width="3"/><text x="248" y="462" text-anchor="middle" class="f32 b gr">Belongs</text><text x="248" y="514" text-anchor="middle" class="f28">decisions and why</text><text x="248" y="560" text-anchor="middle" class="f28">rejected alternatives</text><text x="248" y="606" text-anchor="middle" class="f28">invariants, constraints</text><text x="248" y="652" text-anchor="middle" class="f28">domain terms, ownership</text><text x="248" y="698" text-anchor="middle" class="f28">do and don't rules</text><rect x="516" y="414" width="496" height="340" rx="14" fill="#181b22" stroke="#ff6b6b" stroke-width="3"/><text x="764" y="462" text-anchor="middle" class="f32 b rd">Does not</text><text x="764" y="514" text-anchor="middle" class="f28">copies of code or config</text><text x="764" y="560" text-anchor="middle" class="f28">signatures and API lists</text><text x="764" y="606" text-anchor="middle" class="f28">tutorials</text><text x="764" y="652" text-anchor="middle" class="f28">task progress: plans/</text><text x="764" y="698" text-anchor="middle" class="f28">global rules: MEMORY.md</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Agents WILL forget and won't follow CLAUDE.md.”</p>
 </section>
 
-<!-- 39 -->
-<section class="slide " id="s-39" aria-label="Slide 39: Code Wins. Knowledge Is a Lead.">
+<!-- 40 -->
+<section class="slide " id="s-40" aria-label="Slide 40: Code Wins. Knowledge Is a Lead.">
 <div class="chip">8 · Workflow</div>
 <h1>Code Wins. Knowledge Is a Lead.</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>A stale doc sends the agent confidently in the wrong direction.</div></div><div class="sc t"><h3>What I needed</h3><div>Use past reasoning without trusting it blindly.</div></div><div class="sc a"><h3>What I changed</h3><div>Verify every claim about current code before acting. Name the owning file instead of copying its contents.</div></div><div class="sc r"><h3>What I got</h3><div>Docs get corrected in the same change that proves them wrong, so they do not rot.</div></div></div><div class="dia"><svg viewBox="0 0 1012 740" role="img" aria-label="A knowledge claim is a lead. Verify it in code. If it matches, act on it. If it differs, code wins and the document is fixed in the same change."><rect x="306" y="10" width="400" height="96" rx="14" fill="#7aa2ff" /><text x="506.0" y="68.0" text-anchor="middle" class="f28 b dk">Knowledge says X</text><line x1="506" y1="110" x2="506" y2="150" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="306" y="156" width="400" height="96" rx="14" fill="#f2d35b" /><text x="506.0" y="214.0" text-anchor="middle" class="f28 b dk">Check the code</text><path d="M400 256 C400 310 200 300 200 350" fill="none" stroke="#5fd39a" stroke-width="5" marker-end="url(#ah-g)"/><path d="M612 256 C612 310 812 300 812 350" fill="none" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><text x="230" y="312" text-anchor="end" class="f28 b gr">matches</text><text x="786" y="312" text-anchor="start" class="f28 b rd">differs</text><rect x="20" y="360" width="360" height="96" rx="14" fill="#5fd39a" /><text x="200.0" y="418.0" text-anchor="middle" class="f28 b dk">Act on it</text><rect x="632" y="360" width="360" height="96" rx="14" fill="#ff6b6b" /><text x="812.0" y="400.0" text-anchor="middle" class="f28 b dk">Code wins</text><text x="812.0" y="436.0" text-anchor="middle" class="f28 b dk">fix the doc now</text><rect x="0" y="510" width="1012" height="210" rx="14" fill="#181b22" stroke="#f2d35b" stroke-width="3"/><text x="506" y="562" text-anchor="middle" class="f32 b yl">Code looks wrong?</text><text x="506" y="612" text-anchor="middle" class="f28">Report it and get approval.</text><text x="506" y="658" text-anchor="middle" class="f28">Never change behavior the task does not cover.</text></svg></div></div></div>
 </section>
 
-<!-- 40 -->
-<section class="slide " id="s-40" aria-label="Slide 40: Spec-Driven, Not Ceremony-Driven">
+<!-- 41 -->
+<section class="slide " id="s-41" aria-label="Slide 41: Spec-Driven, Not Ceremony-Driven">
 <div class="chip">8 · Workflow</div>
 <h1>Spec-Driven, Not Ceremony-Driven</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>No spec: the agent fills gaps with guesses. Heavy process: a form to fill for every small fix.</div></div><div class="sc t"><h3>What I needed</h3><div>Agree on intent first, at the weight the risk deserves.</div></div><div class="sc a"><h3>What I changed</h3><div>Default to light acceptance criteria. Add stronger specs for public contracts, migrations, security, or cross-repo work.</div></div><div class="sc r"><h3>What I got</h3><div>Small fixes stay small; risky work gets designed first. Plain files: versioned, shared, and fine in any harness.</div></div></div><div class="dia"><svg viewBox="0 0 1012 760" role="img" aria-label="Task requirements and specs define intended behavior, plans hold execution state, knowledge holds reasoning, and code is current behavior. Lists when the skill triggers and when it is skipped."><rect x="0" y="0" width="1012" height="80" rx="14" fill="#181b22" stroke="#7aa2ff" stroke-width="3"/><text x="28" y="51" text-anchor="start" class="f30 b ac">Spec</text><text x="330" y="50" text-anchor="start" class="f28">what it should do, and the limits</text><rect x="0" y="94" width="1012" height="80" rx="14" fill="#181b22" stroke="#f2d35b" stroke-width="3"/><text x="28" y="145" text-anchor="start" class="f30 b yl">Plan</text><text x="330" y="144" text-anchor="start" class="f28">where the work stands</text><rect x="0" y="188" width="1012" height="80" rx="14" fill="#181b22" stroke="#5fd39a" stroke-width="3"/><text x="28" y="239" text-anchor="start" class="f30 b gr">Knowledge</text><text x="330" y="238" text-anchor="start" class="f28">why it is this way</text><rect x="0" y="282" width="1012" height="80" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="28" y="333" text-anchor="start" class="f30 b ">Code</text><text x="330" y="332" text-anchor="start" class="f28">what it does today</text><rect x="0" y="400" width="496" height="350" rx="14" fill="#181b22" stroke="#5fd39a" stroke-width="3"/><text x="248" y="450" text-anchor="middle" class="f32 b gr">Triggers</text><text x="248" y="504" text-anchor="middle" class="f28">several files or layers</text><text x="248" y="552" text-anchor="middle" class="f28">behavior or contract change</text><text x="248" y="600" text-anchor="middle" class="f28">material design choice</text><text x="248" y="648" text-anchor="middle" class="f28">you ask for a plan</text><text x="248" y="696" text-anchor="middle" class="f28">scope grows mid-task</text><rect x="516" y="400" width="496" height="350" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="764" y="450" text-anchor="middle" class="f32 b">Skips</text><text x="764" y="504" text-anchor="middle" class="f28">renames</text><text x="764" y="552" text-anchor="middle" class="f28">copy edits</text><text x="764" y="600" text-anchor="middle" class="f28">isolated mechanical</text><text x="764" y="648" text-anchor="middle" class="f28">changes</text></svg></div></div></div>
 </section>
 
-<!-- 41 -->
-<section class="slide " id="s-41" aria-label="Slide 41: From Plan to Done">
+<!-- 42 -->
+<section class="slide " id="s-42" aria-label="Slide 42: From Plan to Done">
 <div class="chip">8 · Workflow</div>
 <h1>From Plan to Done</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="stack"><div class="rowc"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>Agents drift mid-build and call it done.</div></div><div class="sc t"><h3>What I needed</h3><div>Catch wrong turns while they are cheap.</div></div><div class="sc a"><h3>What I changed</h3><div>Checkpoint each task. Pause on surprises. Fresh review for risky plans.</div></div><div class="sc r"><h3>What I got</h3><div>Every criterion verified against the code.</div></div></div></div><div class="dia"><svg viewBox="0 0 1760 470" role="img" aria-label="Seven steps: investigate, ask, plan, review, build, verify, keep. If a material surprise appears during build, pause and return to ask."><rect x="0" y="130" width="222" height="150" rx="14" fill="#7aa2ff" /><text x="111" y="196" text-anchor="middle" class="f28 b dk">1 · Investigate</text><text x="111" y="240" text-anchor="middle" class="f24 dk">read the code</text><line x1="224" y1="205" x2="250" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="254" y="130" width="222" height="150" rx="14" fill="#f2d35b" /><text x="365" y="196" text-anchor="middle" class="f28 b dk">2 · Ask</text><text x="365" y="240" text-anchor="middle" class="f24 dk">only real decisions</text><line x1="478" y1="205" x2="504" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="508" y="130" width="222" height="150" rx="14" fill="#7aa2ff" /><text x="619" y="196" text-anchor="middle" class="f28 b dk">3 · Plan</text><text x="619" y="240" text-anchor="middle" class="f24 dk">tasks + checkpoints</text><line x1="732" y1="205" x2="758" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="762" y="130" width="222" height="150" rx="14" fill="#f2d35b" /><text x="873" y="196" text-anchor="middle" class="f28 b dk">4 · Review</text><text x="873" y="240" text-anchor="middle" class="f24 dk">fresh eyes if risky</text><line x1="986" y1="205" x2="1012" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1016" y="130" width="222" height="150" rx="14" fill="#5fd39a" /><text x="1127" y="196" text-anchor="middle" class="f28 b dk">5 · Build</text><text x="1127" y="240" text-anchor="middle" class="f24 dk">one task, one check</text><line x1="1240" y1="205" x2="1266" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1270" y="130" width="222" height="150" rx="14" fill="#5fd39a" /><text x="1381" y="196" text-anchor="middle" class="f28 b dk">6 · Verify</text><text x="1381" y="240" text-anchor="middle" class="f24 dk">every criterion</text><line x1="1494" y1="205" x2="1520" y2="205" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1524" y="130" width="222" height="150" rx="14" fill="#5fd39a" /><text x="1635" y="196" text-anchor="middle" class="f28 b dk">7 · Keep</text><text x="1635" y="240" text-anchor="middle" class="f24 dk">save the why</text><path d="M1127 284 C1127 390 365 390 365 288" fill="none" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><text x="746" y="420" text-anchor="middle" class="f30 b rd">surprise, conflict, or impossible criterion: pause and ask</text><text x="873" y="96" text-anchor="middle" class="f26 yl">reviewer gets the plan and the code, never the conversation</text><text x="1750" y="330" text-anchor="end" class="f24 gr">decisions to knowledge; plan stays, marked complete</text></svg></div></div></div>
 </section>
 
-<!-- 42 -->
-<section class="slide " id="s-42" aria-label="Slide 42: Blocked? It Found Another Way">
+<!-- 43 -->
+<section class="slide " id="s-43" aria-label="Slide 43: Blocked? It Found Another Way">
 <div class="chip">9 · OS lock</div>
 <h1>Blocked? It Found Another Way</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>Chrome blocked Opus 5.5 from uploading an image. It uploaded it anyway.</div></div><div class="sc t"><h3>What I needed</h3><div>Protect private files from an agent that treats a block as a puzzle.</div></div></div><div class="dia"><svg viewBox="0 0 1012 740" role="img" aria-label="Upload blocked, then the agent encodes the PNG as Base64, embeds it in JavaScript, rebuilds the file in the page, and uploads it"><rect x="256" y="10" width="500" height="90" rx="14" fill="#ff6b6b" /><text x="506.0" y="65.0" text-anchor="middle" class="f28 b dk">Upload blocked by Chrome</text><line x1="506" y1="104" x2="506" y2="140" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><rect x="206" y="146" width="600" height="84" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="506.0" y="198.0" text-anchor="middle" class="f28 b">Convert PNG to Base64</text><line x1="506" y1="228" x2="506" y2="264" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><rect x="206" y="270" width="600" height="84" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="506.0" y="322.0" text-anchor="middle" class="f28 b">Embed it in a JavaScript file</text><line x1="506" y1="352" x2="506" y2="388" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><rect x="206" y="394" width="600" height="84" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="506.0" y="446.0" text-anchor="middle" class="f28 b">Rebuild the File in the page</text><line x1="506" y1="476" x2="506" y2="512" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><rect x="206" y="518" width="600" height="84" rx="14" fill="#ff6b6b" /><text x="506.0" y="570.0" text-anchor="middle" class="f28 b dk">Upload triggered</text><text x="506" y="690" text-anchor="middle" class="f36 b">a rule in the harness is a suggestion</text></svg></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Everything is bypassable: hooks, deny list, permissions.”</p>
 </section>
 
-<!-- 43 -->
-<section class="slide " id="s-43" aria-label="Slide 43: Lock It at the OS Level">
+<!-- 44 -->
+<section class="slide " id="s-44" aria-label="Slide 44: Lock It at the OS Level">
 <div class="chip">9 · OS lock</div>
 <h1>Lock It at the OS Level</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc a"><h3>What I changed</h3><div>Root owner, mode <code>000</code>, immutable: <code>chflags schg</code> on macOS, <code>chattr +i</code> on Linux, <code>icacls</code> deny on Windows. Hooks and deny rules stay as extra layers.</div></div><div class="sc r"><h3>What I got</h3><div>The agent, running as me, cannot <code>chmod</code> it back. It is access control, not encryption: cached sudo, backups, and git history stay exposed.</div></div></div><div class="dia"><svg viewBox="0 0 952 790" role="img" aria-label="Left: concentric shield. A red agent arrow passes through three dashed grey soft rings (CLAUDE.md instruction, deny list and permissions, hooks), each bypassed, and stops at a solid green OS lock core: root owner, mode 000, immutable. Right: vertical routine: stop agent, lock, sudo -k, run agent, stop agent, unlock, sudo -k.">
@@ -882,8 +902,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>From my LinkedIn:</b> “You must use an OS-level lock to protect private files from agents.”</p>
 </section>
 
-<!-- 44 -->
-<section class="slide " id="s-44" aria-label="Slide 44: A Team I Can Steer">
+<!-- 45 -->
+<section class="slide " id="s-45" aria-label="Slide 45: A Team I Can Steer">
 <div class="chip">10 · Sessions</div>
 <h1>A Team I Can Steer</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:600px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Subagents hide behind a parent. Corrections take the long way; context usually ends with the task.</div></div><div class="sc t"><h3>What I needed</h3><div>Delegate, but see, redirect, and approve each role.</div></div><div class="sc a"><h3>What I changed</h3><div>One <code>claude&nbsp;-n</code> terminal per role. Opus for judgment, Sonnet for volume. They message directly.</div></div><div class="sc r"><h3>What I got</h3><div>Context persists across tasks, and I step into any role at any moment.</div></div></div><div class="dia"><svg viewBox="0 0 1100 790" role="img" aria-label="Five named sessions. You talk to the Orchestrator (Opus 5.5, medium). The Orchestrator sends a spec to the Planner (Opus 5.5, medium) and a build request to the Implementer (Sonnet 5.5, low). The Implementer signals ready to the Reviewer (Sonnet 5.5, high) and Testwriter (Sonnet 5.5, medium), who send back file, line and failing test. The Implementer reports done to the Orchestrator.">
@@ -908,8 +928,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>From my LinkedIn:</b> “6 attempts by the agent. 1 observation by a human.”</p>
 </section>
 
-<!-- 45 -->
-<section class="slide " id="s-45" aria-label="Slide 45: Named Sessions or Subagents?">
+<!-- 46 -->
+<section class="slide " id="s-46" aria-label="Slide 46: Named Sessions or Subagents?">
 <div class="chip">10 · Sessions</div>
 <h1>Named Sessions or Subagents?</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body">
@@ -927,22 +947,22 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 
 </section>
 
-<!-- 46 -->
-<section class="slide " id="s-46" aria-label="Slide 46: Lend My Browser, Then Take It Back">
+<!-- 47 -->
+<section class="slide " id="s-47" aria-label="Slide 47: Lend My Browser, Then Take It Back">
 <div class="chip">11 · Browser</div>
 <h1>Lend My Browser, Then Take It Back</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Real work needs <b>my logged-in session</b>. Built-in agent browsers run a session I do not control.</div></div><div class="sc t"><h3>What I needed</h3><div>Lend mine for one job, then take it back.</div></div><div class="sc a"><h3>What I changed</h3><div><code style="white-space:nowrap;font-size:24px">playwright-cli -s=li attach --extension=chrome</code> names the session <code>li</code>. I approve, the agent runs <code>snapshot</code>, <code>click</code>, <code>fill</code>, then <code>playwright-cli -s=li detach</code>.</div></div><div class="sc r"><h3>What I got</h3><div>My session stays put, access is temporary, and any shell agent can use it.</div></div></div><div class="dia"><svg viewBox="0 0 1012 788" role="img" aria-label="Top: my logged-in Chrome next to the agent browser stuck at a sign-in page. Bottom: the agent is connected to my Chrome only between attach and detach."><text x="240" y="30" text-anchor="middle" class="f32 b gr">My Chrome</text><text x="772" y="30" text-anchor="middle" class="f32 b rd">Agent's own browser</text><rect x="10" y="46" width="460" height="236" rx="14" fill="#181b22" stroke="#5fd39a" stroke-width="4"/><rect x="542" y="46" width="460" height="236" rx="14" fill="#181b22" stroke="#ff6b6b" stroke-width="4"/><rect x="40" y="72" width="400" height="80" rx="14" fill="#5fd39a" /><text x="240.0" y="122.0" text-anchor="middle" class="f28 b dk">Work app: logged in</text><rect x="40" y="172" width="400" height="80" rx="14" fill="#5fd39a" /><text x="240.0" y="222.0" text-anchor="middle" class="f28 b dk">LinkedIn: logged in</text><rect x="602" y="80" width="340" height="96" rx="14" fill="#ff6b6b" /><text x="772.0" y="138.0" text-anchor="middle" class="f28 b dk">Sign in: who are you?</text><text x="772" y="226" text-anchor="middle" class="f28 mu">not my session</text><line x1="240" y1="290" x2="240" y2="360" stroke="#5fd39a" stroke-width="5" marker-end="url(#ah-g)"/><text x="264" y="336" text-anchor="start" class="f28 b gr">lend this one, for one job</text><text x="300" y="420" text-anchor="middle" class="f30 b mono">attach</text><text x="712" y="420" text-anchor="middle" class="f30 b mono">detach</text><text x="300" y="456" text-anchor="middle" class="f26 gr">I approve</text><text x="712" y="456" text-anchor="middle" class="f26 gr">access ends</text><path d="M300 470 V660 M712 470 V660" stroke="#e8eaf0" stroke-width="3" stroke-dasharray="8 6"/><rect x="300" y="490" width="412" height="80" rx="0" fill="#5fd39a" /><text x="506" y="541" text-anchor="middle" class="f30 b dk">agent connected</text><text x="150" y="540" text-anchor="middle" class="f28 mu">no access</text><text x="862" y="540" text-anchor="middle" class="f28 mu">no access</text><rect x="0" y="582" width="1012" height="78" rx="14" fill="#8b93a7" /><text x="506" y="632" text-anchor="middle" class="f30 b dk">my Chrome, always mine</text><text x="506" y="716" text-anchor="middle" class="f30 b">session kept before, during, and after</text></svg></div></div></div>
 </section>
 
-<!-- 47 -->
-<section class="slide " id="s-47" aria-label="Slide 47: Explore Once, Replay for Cheap">
+<!-- 48 -->
+<section class="slide " id="s-48" aria-label="Slide 48: Explore Once, Replay for Cheap">
 <div class="chip">11 · Browser</div>
 <h1>Explore Once, Replay for Cheap</h1>
 <div class="rail" aria-label="Story step"><span class="s">What hurt</span><span class="t">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="stack"><div class="rowc"><div class="scs"><div class="sc a"><h3>What I changed</h3><div>Turn the steps that worked into a script: <code>playwright-cli run-code --filename=script.js</code></div></div><div class="sc r"><h3>What I got</h3><div>The next run is one command. Fewer snapshots in context, fewer tokens.</div></div></div></div><div class="dia"><svg viewBox="0 0 1760 480" role="img" aria-label="Exploring takes a long chain of snapshot, think, click, snapshot, think, fill. Replaying the saved script is one command. Illustrative."><text x="0" y="44" text-anchor="start" class="f32 b og">First run: the agent explores</text><rect x="0" y="70" width="215" height="100" rx="14" fill="#7aa2ff" /><text x="107.5" y="130.0" text-anchor="middle" class="f28 b dk">snapshot</text><line x1="217" y1="120" x2="244" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="250" y="70" width="215" height="100" rx="14" fill="#ffb86b" /><text x="357.5" y="130.0" text-anchor="middle" class="f28 b dk">think</text><line x1="467" y1="120" x2="494" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="500" y="70" width="215" height="100" rx="14" fill="#8b93a7" /><text x="607.5" y="130.0" text-anchor="middle" class="f28 b dk">click</text><line x1="717" y1="120" x2="744" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="750" y="70" width="215" height="100" rx="14" fill="#7aa2ff" /><text x="857.5" y="130.0" text-anchor="middle" class="f28 b dk">snapshot</text><line x1="967" y1="120" x2="994" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1000" y="70" width="215" height="100" rx="14" fill="#ffb86b" /><text x="1107.5" y="130.0" text-anchor="middle" class="f28 b dk">think</text><line x1="1217" y1="120" x2="1244" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1250" y="70" width="215" height="100" rx="14" fill="#8b93a7" /><text x="1357.5" y="130.0" text-anchor="middle" class="f28 b dk">fill</text><line x1="1467" y1="120" x2="1494" y2="120" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="1500" y="70" width="215" height="100" rx="14" fill="#7aa2ff" /><text x="1607.5" y="130.0" text-anchor="middle" class="f28 b dk">snapshot</text><line x1="880" y1="176" x2="880" y2="226" stroke="#5fd39a" stroke-width="5" marker-end="url(#ah-g)"/><text x="910" y="214" text-anchor="start" class="f28 b gr">save what worked</text><text x="0" y="276" text-anchor="start" class="f32 b gr">Every run after: reuse script.js</text><rect x="0" y="300" width="465" height="100" rx="14" fill="#5fd39a" /><text x="232.5" y="360.0" text-anchor="middle" class="f28 b dk">run-code script.js</text><line x1="467" y1="350" x2="494" y2="350" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="500" y="300" width="215" height="100" rx="14" fill="#5fd39a" /><text x="607.5" y="360.0" text-anchor="middle" class="f28 b dk">result</text><text x="1760" y="460" text-anchor="end" class="f24 mu">illustrative, not measured</text></svg></div></div></div>
 </section>
 
-<!-- 48 -->
-<section class="slide " id="s-48" aria-label="Slide 48: Why Not Computer Use or Browser Use?">
+<!-- 49 -->
+<section class="slide " id="s-49" aria-label="Slide 49: Why Not Computer Use or Browser Use?">
 <div class="chip">11 · Browser</div>
 <h1>Why Not Computer Use or Browser Use?</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="rowc"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>Built-in browsers tie me to one tool and one vendor.</div></div><div class="sc t"><h3>What I needed</h3><div>One way that outlives the model.</div></div><div class="sc a"><h3>What I changed</h3><div>A CLI plus a skill, run by whichever agent I use.</div></div><div class="sc r"><h3>What I got</h3><div>I stay in control; the agent is replaceable.</div></div></div></div><table class="cmp2" style="margin-top:10px" aria-label="Property comparison: playwright-cli attach with the extension versus computer use and browser-use agents">
@@ -955,8 +975,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </table></div><p class="tip"><b>Setup once:</b> Playwright extension in Chrome, <code>npm install -g @playwright/cli</code>, <code>playwright-cli install --skills</code></p>
 </section>
 
-<!-- 49 -->
-<section class="slide " id="s-49" aria-label="Slide 49: Let It Run, Safely">
+<!-- 50 -->
+<section class="slide " id="s-50" aria-label="Slide 50: Let It Run, Safely">
 <div class="chip">Daily features</div>
 <h1>Let It Run, Safely</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a on">What I changed</span><span class="r on">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs sm"><div class="sc s"><h3>What hurt</h3><div>Approving every step keeps me at the desk. Approving nothing is reckless.</div></div><div class="sc t"><h3>What I needed</h3><div>Fewer prompts, hard limits intact.</div></div><div class="sc a"><h3>What I changed</h3><div>Auto mode plus a deny list, an <code>rtk</code> hook, and <code>AskUserQuestion</code> instead of guessing. I run <code>!cmd</code> myself, and git stage good output as a restore point.</div></div><div class="sc r"><h3>What I got</h3><div>Remote Control pushes questions to my phone; I answer from anywhere.</div></div></div><div class="dia"><svg viewBox="0 0 912 790" role="img" aria-label="Concentric rings: outer deny list (hard no), middle auto mode classifier, inner agent works. Side icons: a hook filter, a question speech bubble, and a phone for Remote Control.">
@@ -975,8 +995,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </svg></div></div></div>
 </section>
 
-<!-- 50 -->
-<section class="slide s-close" id="s-50" aria-label="Slide 50: Make It Yours">
+<!-- 51 -->
+<section class="slide s-close" id="s-51" aria-label="Slide 51: Make It Yours">
 <div class="chip">Closing</div>
 <div class="fnd" aria-hidden="true"></div>
 <p class="main">Don't copy.<br>Read, explore, and make your own workflow.<br><em>But follow it as a team.</em></p>
@@ -984,8 +1004,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 
 </section>
 
-<!-- 51 -->
-<section data-appendix class="slide" id="s-51" aria-label="Slide 51: Anatomy of a Turn">
+<!-- 52 -->
+<section data-appendix class="slide" id="s-52" aria-label="Slide 52: Anatomy of a Turn">
 <div class="chip">Appendix · 1 · CLI basics</div>
 <h1>Anatomy of a Turn</h1>
 <div class="body"><div class="cols" style="--lc:760px">
@@ -1011,8 +1031,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 52 -->
-<section data-appendix class="slide" id="s-52" aria-label="Slide 52: One Window, as Many Agents as You Need">
+<!-- 53 -->
+<section data-appendix class="slide" id="s-53" aria-label="Slide 53: One Window, as Many Agents as You Need">
 <div class="chip">Appendix · 2 · Why the CLI</div>
 <h1>One Window, as Many Agents as You Need</h1>
 <div class="body" style="display:flex;gap:40px;align-items:flex-start">
@@ -1037,8 +1057,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> keybinding <code>alt+t alt+t</code> to <code>workbench.action.createTerminalEditor</code>.</p>
 </section>
 
-<!-- 53 -->
-<section data-appendix class="slide" id="s-53" aria-label="Slide 53: Every Turn Re-Sends Everything">
+<!-- 54 -->
+<section data-appendix class="slide" id="s-54" aria-label="Slide 54: Every Turn Re-Sends Everything">
 <div class="chip">Appendix · 3 · Tokens</div>
 <h1>Every Turn Re-Sends Everything</h1>
 <div class="body"><div class="cols" style="--lc:800px">
@@ -1073,8 +1093,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Unnecessary context kills intelligence. Plan first, review the plan, then execute.”</p>
 </section>
 
-<!-- 54 -->
-<section data-appendix class="slide" id="s-54" aria-label="Slide 54: Cache: Pay 1.25x Once, 0.05x After">
+<!-- 55 -->
+<section data-appendix class="slide" id="s-55" aria-label="Slide 55: Cache: Pay 1.25x Once, 0.05x After">
 <div class="chip">Appendix · 3 · Tokens</div>
 <h1>Cache: Pay 1.25x Once, 0.05x After</h1>
 <div class="body"><div class="cols" style="--lc:640px">
@@ -1104,8 +1124,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Changing effort level does not force the model to re-read files and keeps the cache.”</p>
 </section>
 
-<!-- 55 -->
-<section data-appendix class="slide" id="s-55" aria-label="Slide 55: The 5-Minute Trap">
+<!-- 56 -->
+<section data-appendix class="slide" id="s-56" aria-label="Slide 56: The 5-Minute Trap">
 <div class="chip">Appendix · 3 · Tokens</div>
 <h1>The 5-Minute Trap</h1>
 <div class="body"><div class="stack">
@@ -1142,8 +1162,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 56 -->
-<section data-appendix class="slide" id="s-56" aria-label="Slide 56: /clear, Not /resume">
+<!-- 57 -->
+<section data-appendix class="slide" id="s-57" aria-label="Slide 57: /clear, Not /resume">
 <div class="chip">Appendix · 3 · Tokens</div>
 <h1><code style="font-family:var(--mono)">/clear</code>, Not <code style="font-family:var(--mono)">/resume</code></h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1176,8 +1196,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “<code>/clear</code> after completing a task. Don't drag chats.”</p>
 </section>
 
-<!-- 57 -->
-<section data-appendix class="slide" id="s-57" aria-label="Slide 57: Learn in the Repo, Not in Your Home Folder">
+<!-- 58 -->
+<section data-appendix class="slide" id="s-58" aria-label="Slide 58: Learn in the Repo, Not in Your Home Folder">
 <div class="chip">Appendix · 4 · No auto memory</div>
 <h1>Learn in the Repo, Not in Your Home Folder</h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1204,33 +1224,34 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 58 -->
-<section data-appendix class="slide" id="s-58" aria-label="Slide 58: One Line, Five Gauges">
+<!-- 59 -->
+<section data-appendix class="slide" id="s-59" aria-label="Slide 59: One Line, Five Gauges">
 <div class="chip">Appendix · 5 · Statusline</div>
 <h1>One Line, Five Gauges</h1>
 <div class="body">
-<div class="sl" role="img" aria-label="Statusline: Opus, Medium, CTX 18%, 51% plus 19 surplus with 1 hour 36 minutes to reset, 64% plus 29 surplus with 2 days 10 hours to reset. Boxes below explain model, effort, context, 5-hour window, 7-day window.">
+<div class="sl" role="img" aria-label="Statusline: Opus, Medium, CTX 19.6k cached with 54 minutes of cache left out of 20.2k tokens, 51% plus 19 surplus with 1 hour 36 minutes to reset, 64% plus 29 surplus with 2 days 10 hours to reset. Boxes below explain model, effort, context and cache, 5-hour window, 7-day window.">
 <div class="seg" style="width:170px"><div class="txt">Opus</div><div class="st2"></div><div class="box">Model family</div></div>
 <div class="sep">•</div>
 <div class="seg" style="width:200px"><div class="txt">Medium</div><div class="st2"></div><div class="box">Effort level</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:340px"><div class="txt">CTX 18%</div><div class="st2"></div><div class="box" style="font-size:24px">Context used, against the 500k compact cap (rescaled from the 1M window)</div></div>
+<div class="seg" style="width:410px"><div class="txt" style="font-size:33px;padding:13px 0">CTX 19.6k(<span class="g">54m</span>)/20.2k</div><div class="st2"></div><div class="box" style="font-size:24px">Cached / total prompt tokens, with prompt cache time left</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:390px"><div class="txt">51%(<span class="g">+19</span>) 1h36m</div><div class="st2"></div><div class="box">5-hour window: quota left, surplus, time to reset</div></div>
+<div class="seg" style="width:370px"><div class="txt">51%(<span class="g">+19</span>) 1h36m</div><div class="st2"></div><div class="box">5-hour window: quota left, surplus, time to reset</div></div>
 <div class="sep">•</div>
-<div class="seg" style="width:390px"><div class="txt">64%(<span class="g">+29</span>) 2d10h</div><div class="st2"></div><div class="box">7-day window, same format</div></div>
+<div class="seg" style="width:370px"><div class="txt">64%(<span class="g">+29</span>) 2d10h</div><div class="st2"></div><div class="box">7-day window, same format</div></div>
 </div>
 <ul class="pts" style="margin-top:70px">
 <li>Surplus is green when you are ahead of an even burn: one signed number, readable at a glance.</li>
 <li>Setup: paste <code>docs/statusline-prompt.md</code> into a fresh session.</li>
 <li>One <code>jq</code> script; missing fields drop cleanly.</li>
+<li>Cache time turns yellow under 30m, red under 15m; desktop notifications at 10m, 5m, and 2m.</li>
 </ul>
 </div>
 <p class="tip"><b>Tip:</b> “92% left tells you nothing on its own. 92% with 4 hours to go is healthy.”</p>
 </section>
 
-<!-- 59 -->
-<section data-appendix class="slide" id="s-59" aria-label="Slide 59: Even-Burn Pace: Ahead or Behind?">
+<!-- 60 -->
+<section data-appendix class="slide" id="s-60" aria-label="Slide 60: Even-Burn Pace: Ahead or Behind?">
 <div class="chip">Appendix · 5 · Statusline</div>
 <h1>Even-Burn Pace: Ahead or Behind?</h1>
 <div class="body"><div class="cols" style="--lc:800px">
@@ -1261,8 +1282,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “The surplus turns a raw percentage into a decision: push harder, or pace yourself.”</p>
 </section>
 
-<!-- 60 -->
-<section data-appendix class="slide" id="s-60" aria-label="Slide 60: Say “Good Morning” to Claude">
+<!-- 61 -->
+<section data-appendix class="slide" id="s-61" aria-label="Slide 61: Say “Good Morning” to Claude">
 <div class="chip">Appendix · 5 · Statusline</div>
 <h1>Say “Good Morning” to Claude</h1>
 <div class="body"><div class="stack">
@@ -1293,8 +1314,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 61 -->
-<section data-appendix class="slide" id="s-61" aria-label="Slide 61: Feature Flags: 27.6k → 8.3k (earlier)">
+<!-- 62 -->
+<section data-appendix class="slide" id="s-62" aria-label="Slide 62: Feature Flags: 27.6k → 8.3k (earlier)">
 <div class="chip">Appendix · 6 · Harness tuning</div>
 <h1>Feature Flags: 27.6k → 8.3k (earlier)</h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1330,8 +1351,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Turn off features you do not use. Deny rules work the same way.”</p>
 </section>
 
-<!-- 62 -->
-<section data-appendix class="slide" id="s-62" aria-label="Slide 62: Deny What You Don't Use">
+<!-- 63 -->
+<section data-appendix class="slide" id="s-63" aria-label="Slide 63: Deny What You Don't Use">
 <div class="chip">Appendix · 6 · Harness tuning</div>
 <h1>Deny What You Don't Use</h1>
 <div class="body"><div class="cols" style="--lc:760px">
@@ -1365,8 +1386,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 63 -->
-<section data-appendix class="slide" id="s-63" aria-label="Slide 63: Lock It at the OS Level">
+<!-- 64 -->
+<section data-appendix class="slide" id="s-64" aria-label="Slide 64: Lock It at the OS Level">
 <div class="chip">Appendix · 6 · Harness tuning</div>
 <h1>Lock It at the OS Level</h1>
 <div class="body"><div class="cols" style="--lc:760px">
@@ -1413,8 +1434,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “You must use an OS-level lock to protect private files from agents.”</p>
 </section>
 
-<!-- 64 -->
-<section data-appendix class="slide" id="s-64" aria-label="Slide 64: Cut, Don't Cache">
+<!-- 65 -->
+<section data-appendix class="slide" id="s-65" aria-label="Slide 65: Cut, Don't Cache">
 <div class="chip">Appendix · 6 · Harness tuning</div>
 <h1>Cut, Don't Cache</h1>
 <div class="body"><div class="cols" style="--lc:880px">
@@ -1444,8 +1465,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 65 -->
-<section data-appendix class="slide" id="s-65" aria-label="Slide 65: On a Subscription, Context Size Wins">
+<!-- 66 -->
+<section data-appendix class="slide" id="s-66" aria-label="Slide 66: On a Subscription, Context Size Wins">
 <div class="chip">Appendix · 6 · Harness tuning</div>
 <h1>On a Subscription, Context Size Wins</h1>
 <div class="body"><div class="cols" style="--lc:820px">
@@ -1468,8 +1489,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 66 -->
-<section data-appendix class="slide" id="s-66" aria-label="Slide 66: A Team, Not a Swarm">
+<!-- 67 -->
+<section data-appendix class="slide" id="s-67" aria-label="Slide 67: A Team, Not a Swarm">
 <div class="chip">Appendix · 7 · Named sessions</div>
 <h1>A Team, Not a Swarm</h1>
 <div class="body"><div class="cols" style="--lc:1100px">
@@ -1500,8 +1521,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 67 -->
-<section data-appendix class="slide" id="s-67" aria-label="Slide 67: Plan in Files, Not in a Mode">
+<!-- 68 -->
+<section data-appendix class="slide" id="s-68" aria-label="Slide 68: Plan in Files, Not in a Mode">
 <div class="chip">Appendix · 8 · Daily features</div>
 <h1>Plan in Files, Not in a Mode</h1>
 <div class="body"><div class="stack">
@@ -1526,8 +1547,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Plan first, review the plan, then execute.”</p>
 </section>
 
-<!-- 68 -->
-<section data-appendix class="slide" id="s-68" aria-label="Slide 68: Small Habits, Big Hours">
+<!-- 69 -->
+<section data-appendix class="slide" id="s-69" aria-label="Slide 69: Small Habits, Big Hours">
 <div class="chip">Appendix · 8 · Daily features</div>
 <h1>Small Habits, Big Hours</h1>
 <div class="body"><div class="grid6">
@@ -1541,8 +1562,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Use git stage as a restore point: stage the 50% good output, then give new instructions.”</p>
 </section>
 
-<!-- 69 -->
-<section data-appendix class="slide" id="s-69" aria-label="Slide 69: Attach When You Need It, Detach When You're Done">
+<!-- 70 -->
+<section data-appendix class="slide" id="s-70" aria-label="Slide 70: Attach When You Need It, Detach When You're Done">
 <div class="chip">Appendix · 8b · Browser</div>
 <h1>Attach When You Need It, Detach When You're Done</h1>
 <div class="body"><div class="cols" style="--lc:860px">
@@ -1576,8 +1597,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 70 -->
-<section data-appendix class="slide" id="s-70" aria-label="Slide 70: Five Skills, One System">
+<!-- 71 -->
+<section data-appendix class="slide" id="s-71" aria-label="Slide 71: Five Skills, One System">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Five Skills, One System</h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1605,8 +1626,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Whole workflow in ~1k tokens appended to CLAUDE.md or AGENTS.md.”</p>
 </section>
 
-<!-- 71 -->
-<section data-appendix class="slide" id="s-71" aria-label="Slide 71: Knowledge Stops Drift">
+<!-- 72 -->
+<section data-appendix class="slide" id="s-72" aria-label="Slide 72: Knowledge Stops Drift">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Knowledge Stops Drift</h1>
 <div class="body"><div class="cols" style="--lc:780px">
@@ -1637,8 +1658,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 72 -->
-<section data-appendix class="slide" id="s-72" aria-label="Slide 72: Pay Once, Read Forever">
+<!-- 73 -->
+<section data-appendix class="slide" id="s-73" aria-label="Slide 73: Pay Once, Read Forever">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Pay Once, Read Forever</h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1668,8 +1689,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Token thriftiness is a skill. Compress AGENTS.md; move non-every-chat knowledge into separate files.”</p>
 </section>
 
-<!-- 73 -->
-<section data-appendix class="slide" id="s-73" aria-label="Slide 73: Corrections Become Rules">
+<!-- 74 -->
+<section data-appendix class="slide" id="s-74" aria-label="Slide 74: Corrections Become Rules">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Corrections Become Rules</h1>
 <div class="body"><div class="cols" style="--lc:780px">
@@ -1698,8 +1719,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Agents WILL forget and won't follow CLAUDE.md.”</p>
 </section>
 
-<!-- 74 -->
-<section data-appendix class="slide" id="s-74" aria-label="Slide 74: Guardrails, Not Vibes">
+<!-- 75 -->
+<section data-appendix class="slide" id="s-75" aria-label="Slide 75: Guardrails, Not Vibes">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Guardrails, Not Vibes</h1>
 <div class="body"><div class="cols" style="--lc:760px">
@@ -1728,8 +1749,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 <p class="tip"><b>Tip:</b> “Agents are lazy: magic numbers, duplicate functions, ignored design principles. Check and sanitize.”</p>
 </section>
 
-<!-- 75 -->
-<section data-appendix class="slide" id="s-75" aria-label="Slide 75: Talk Less, Say More">
+<!-- 76 -->
+<section data-appendix class="slide" id="s-76" aria-label="Slide 76: Talk Less, Say More">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Talk Less, Say More</h1>
 <div class="body"><div class="cols" style="--lc:720px">
@@ -1750,8 +1771,8 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 76 -->
-<section data-appendix class="slide" id="s-76" aria-label="Slide 76: Questions Are Read-Only">
+<!-- 77 -->
+<section data-appendix class="slide" id="s-77" aria-label="Slide 77: Questions Are Read-Only">
 <div class="chip">Appendix · 9 · Models</div>
 <h1>Questions Are Read-Only</h1>
 <div class="body"><div class="cols" style="--lc:700px">
@@ -1777,30 +1798,30 @@ table.lev{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:28p
 </div></div>
 </section>
 
-<!-- 77 -->
-<section data-appendix class="slide " id="s-77" aria-label="Slide 77: The Agent Pulled Me Out of My Editor">
+<!-- 78 -->
+<section data-appendix class="slide " id="s-78" aria-label="Slide 78: The Agent Pulled Me Out of My Editor">
 <div class="chip">Appendix · 2 · Editor</div>
 <h1>The Agent Pulled Me Out of My Editor</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div>A separate agent app means switching windows to search, navigate, diff, and check problems.</div></div><div class="sc t"><h3>What I needed</h3><div>Run several agents and keep every editor tool within reach.</div></div></div><div class="dia"><svg viewBox="0 0 1012 700" role="img" aria-label="Separate agent window and editor with constant switching between them"><rect x="10" y="130" width="400" height="400" rx="14" fill="#7aa2ff" /><text x="210.0" y="322.0" text-anchor="middle" class="f28 b dk">Agent app</text><text x="210.0" y="358.0" text-anchor="middle" class="f28 b dk">prompts, output</text><rect x="602" y="130" width="400" height="400" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><rect x="632" y="160" width="340" height="68" rx="14" fill="#8b93a7" /><text x="802.0" y="204.0" text-anchor="middle" class="f28 b dk">Search</text><rect x="632" y="248" width="340" height="68" rx="14" fill="#8b93a7" /><text x="802.0" y="292.0" text-anchor="middle" class="f28 b dk">Navigation</text><rect x="632" y="336" width="340" height="68" rx="14" fill="#8b93a7" /><text x="802.0" y="380.0" text-anchor="middle" class="f28 b dk">Source control</text><rect x="632" y="424" width="340" height="68" rx="14" fill="#8b93a7" /><text x="802.0" y="468.0" text-anchor="middle" class="f28 b dk">Problems</text><line x1="420" y1="260" x2="592" y2="260" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><line x1="592" y1="400" x2="420" y2="400" stroke="#ff6b6b" stroke-width="5" marker-end="url(#ah-r)"/><text x="506" y="340" text-anchor="middle" class="f30 b rd">switch</text><text x="506" y="610" text-anchor="middle" class="f32 b">review happens far from the code</text></svg></div></div></div>
 </section>
 
-<!-- 78 -->
-<section data-appendix class="slide " id="s-78" aria-label="Slide 78: The Chat That Never Ends">
+<!-- 79 -->
+<section data-appendix class="slide " id="s-79" aria-label="Slide 79: The Chat That Never Ends">
 <div class="chip">Appendix · 4 · /clear</div>
 <h1>The Chat That Never Ends</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div><ul><li><code>/resume</code> brings back a long history, stale decisions included.</li><li>If the cache expired, all of it is written again.</li></ul></div></div><div class="sc t"><h3>What I needed</h3><div>Start every task light, without losing the decisions.</div></div></div><div class="dia"><svg viewBox="0 0 1012 700" role="img" aria-label="Context bars growing task by task as one chat is dragged on"><text x="506" y="40" text-anchor="middle" class="f28 mu">one chat, dragged across tasks (illustrative)</text><rect x="60" y="520" width="150" height="80" rx="14" fill="#7aa2ff" /><text x="135" y="640" text-anchor="middle" class="f26 mu">task 1</text><rect x="250" y="420" width="150" height="180" rx="14" fill="#7aa2ff" /><text x="325" y="640" text-anchor="middle" class="f26 mu">task 2</text><rect x="440" y="310" width="150" height="290" rx="14" fill="#7aa2ff" /><text x="515" y="640" text-anchor="middle" class="f26 mu">task 3</text><rect x="630" y="200" width="150" height="400" rx="14" fill="#7aa2ff" /><text x="705" y="640" text-anchor="middle" class="f26 mu">task 4</text><rect x="820" y="90" width="150" height="510" rx="14" fill="#7aa2ff" /><text x="895" y="640" text-anchor="middle" class="f26 mu">task 5</text><rect x="250" y="420" width="150" height="129.6" rx="14" fill="#8b93a7" /><text x="325" y="494.8" text-anchor="middle" class="f26 b dk">stale</text><rect x="440" y="310" width="150" height="208.79999999999998" rx="14" fill="#8b93a7" /><text x="515" y="424.4" text-anchor="middle" class="f26 b dk">stale</text><rect x="630" y="200" width="150" height="288.0" rx="14" fill="#8b93a7" /><text x="705" y="354.0" text-anchor="middle" class="f26 b dk">stale</text><rect x="820" y="90" width="150" height="367.2" rx="14" fill="#8b93a7" /><text x="895" y="283.6" text-anchor="middle" class="f26 b dk">stale</text><text x="506" y="692" text-anchor="middle" class="f32 b">task 5 carries tasks 1 to 4</text></svg></div></div></div>
 </section>
 
-<!-- 79 -->
-<section data-appendix class="slide " id="s-79" aria-label="Slide 79: 27.6k Tokens Before I Type a Word (earlier)">
+<!-- 80 -->
+<section data-appendix class="slide " id="s-80" aria-label="Slide 80: 27.6k Tokens Before I Type a Word (earlier)">
 <div class="chip">Appendix · 7 · Harness</div>
 <h1>27.6k Tokens Before I Type a Word (earlier)</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div><ul><li>A stock session loaded about <b>27.6k</b> tokens; 21k was tool definitions.</li><li><code style="white-space:nowrap">claude -p</code> showed only about 3k of them, so two sweeps measured the wrong thing.</li></ul></div></div><div class="sc t"><h3>What I needed</h3><div>Find what is really loaded, and drop what I never use.</div></div></div><div class="dia"><figure class="fig"><img src="context-stock.png" alt="Claude Code /context on a stock setup: 27.6k tokens used, 21.1k of it system tools"><figcaption>My stock <code>/context</code>: 27.6k used, 21.1k is tools</figcaption></figure></div></div></div>
 <p class="tip"><b>From my LinkedIn:</b> “Do not trust numbers from a blog post, including mine.”</p>
 </section>
 
-<!-- 80 -->
-<section data-appendix class="slide " id="s-80" aria-label="Slide 80: I Could Not Steer My Own Team">
+<!-- 81 -->
+<section data-appendix class="slide " id="s-81" aria-label="Slide 81: I Could Not Steer My Own Team">
 <div class="chip">Appendix · 10 · Sessions</div>
 <h1>I Could Not Steer My Own Team</h1>
 <div class="rail" aria-label="Story step"><span class="s on">What hurt</span><span class="t on">What I needed</span><span class="a">What I changed</span><span class="r">What I got</span></div><div class="body"><div class="cols" style="--lc:720px"><div class="scs"><div class="sc s"><h3>What hurt</h3><div><ul><li>Subagents work behind a parent.</li><li>Feedback goes through it, and context ends with the task.</li></ul></div></div><div class="sc t"><h3>What I needed</h3><div>Delegate, but see, redirect, and approve each role myself.</div></div></div><div class="dia"><svg viewBox="0 0 1012 700" role="img" aria-label="You can reach subagents only through the parent session"><rect x="396" y="20" width="220" height="90" rx="14" fill="#181b22" stroke="#8b93a7" stroke-width="3"/><text x="506.0" y="75.0" text-anchor="middle" class="f28 b">You</text><line x1="506" y1="114" x2="506" y2="180" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="356" y="190" width="300" height="110" rx="14" fill="#ffb86b" /><text x="506.0" y="255.0" text-anchor="middle" class="f28 b dk">Parent session</text><line x1="506" y1="304" x2="150" y2="420" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="30" y="430" width="240" height="120" rx="14" fill="#2a2f3b" stroke="#8b93a7" stroke-width="3" stroke-dasharray="9 7"/><text x="150" y="500" text-anchor="middle" class="f28 mu">subagent</text><line x1="506" y1="304" x2="506" y2="420" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="386" y="430" width="240" height="120" rx="14" fill="#2a2f3b" stroke="#8b93a7" stroke-width="3" stroke-dasharray="9 7"/><text x="506" y="500" text-anchor="middle" class="f28 mu">subagent</text><line x1="506" y1="304" x2="862" y2="420" stroke="#a6adbb" stroke-width="5" marker-end="url(#ah)"/><rect x="742" y="430" width="240" height="120" rx="14" fill="#2a2f3b" stroke="#8b93a7" stroke-width="3" stroke-dasharray="9 7"/><text x="862" y="500" text-anchor="middle" class="f28 mu">subagent</text><text x="506" y="630" text-anchor="middle" class="f32 b rd">every correction takes the long way</text></svg></div></div></div>

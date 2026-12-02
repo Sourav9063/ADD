@@ -176,7 +176,7 @@ These keys shrink conversation growth, not the prefix. That growth dominates in 
 Claude Code 2.1.296. Checked against the changelog from 2.1.281 and the settings and env var references; no token effects were measured.
 
 - **`autoCompactWindow` was unset by user choice** (superseded 2026-11-18: now 500000). Opus 5.5, Sonnet 5.5 (2.1.284), and Haiku 5.5 (2.1.293) default to 1M windows, so compaction now runs near 1M and per-turn cost grows with it; see [Subscription Priorities](#subscription-priorities). To cap again, set `autoCompactWindow` (100000 to 1000000), run `/autocompact` (saves to `modelSettings.<model>.autoCompactWindow` from 2.1.288, which wins over the top-level key), or set `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`.
-- **Status line `used_percentage` is relative to `context_window_size`,** which is 1M on these models. Rescale only when a compact cap is set.
+- **Status line `used_percentage` is relative to `context_window_size`,** which is 1M on these models. Rescale only when a compact cap is set. (Superseded 2026-12-02: the status line computes context % from tokens over the auto-compact window; see [`statusline.md`](statusline.md).)
 - **`permissions.defaultMode: "auto"` is now the interactive default** (2.1.284). Keep it explicit so the config does not depend on that default.
 - **`subagentPromptCacheTtl` stays unset.** It covers subagents, compaction, and helper requests. Subagents are short-lived, so a 1h write rarely pays back.
 - **`skillListingBudgetFraction` defaults to 1% of the context window,** so a 1M window allows a 10k skill listing where 200k allowed 2k. The listing costs only what the skills need; unmeasured whether it grew.
@@ -205,7 +205,7 @@ Claude Code 2.1.327. Checked against the changelog from 2.1.301 and the settings
 - **Subagent effort:** since 2.1.317, a subagent on a different model uses that model's saved effort, so `modelSettings["claude-sonnet-5-5"].effortLevel` should now apply to the Sonnet-pinned subagents. Still confirm once with a subagent.
 - **User-scope traps found:** `autoMode` is user-or-managed scope and, without `"$defaults"`, replaces built-in classifier entries. A project-specific `autoMode.environment` in `~/.claude/settings.json` misdescribed every other repository; this file sets none, so copying it over removes the block. A per-model `effortLevel` in the user file is overridden by this project file only inside this repository.
 - **Rejected:** `blockWritesOutsideWorkingDirectories` (also refuses edits to `.claude/settings*.json`, which this repository edits), `denyInsteadOfPrompting` (drops actions answerable through Remote Control; use per run via `--settings` for unattended jobs).
-- **`autoCompactWindow: 500000`** (user decision, supersedes the 2026-10-10 "unset" choice): compaction runs at 500k instead of near 1M, halving the worst-case per-turn cache read. A `modelSettings.<model>.autoCompactWindow` saved by `/autocompact` would override it for that model. The status line already rescales context use against the top-level key in `~/.claude/settings.json`.
+- **`autoCompactWindow: 500000`** (user decision, supersedes the 2026-10-10 "unset" choice): compaction runs at 500k instead of near 1M, halving the worst-case per-turn cache read. A `modelSettings.<model>.autoCompactWindow` saved by `/autocompact` would override it for that model. The status line reads this key; see [`statusline.md`](statusline.md).
 - **Haiku 5.5 effort lowered to `high`** from `xhigh`.
 - **Subagents removed in favour of named sessions** (user decision; workflow in `docs/claude/Agents_Team.md`). `Agent` is denied, which supersedes the 2026-09-23 "`Agent` is allowed" decision. Per-role model and effort come from `--model` and `--effort` at launch. `SendMessage` and `ListAgents` are no longer denied in `.claude/settings.json` or either variant, because cross-session messaging needs both. The old advice to deny `Agent` and `ListAgents` together no longer applies. Allowing `ListAgents` costs roughly 0.4k, unmeasured. `.claude/settings.subagents.json` keeps the subagent setup. `isolatePeerMachines: true` in all three files makes Claude ask before a message leaves this machine.
 - **Only `Agent` is denied; the subagent env vars are back** (later 2026-11-18). `Agent` is the sole agent-related deny entry in `.claude/settings.json`, and denying it saves about 1.1k prefix tokens. `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, and `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` are restored, matching `.claude/settings.subagents.json`. They are kept so re-enabling subagents takes one step: remove `Agent` from the deny list. Env vars cost no prefix tokens (see [Confirmed Non-Levers](#confirmed-non-levers)).
@@ -230,6 +230,10 @@ Later on 2026-11-18, `/config` rewrote `.claude/settings.json`. Scopes come from
 - **`dialogExpiry`** defaults to five minutes: how long Remote Control or an SDK host has to answer a forwarded dialog, and how long a held cross-session message waits for approval.
 - **Kept although close to a default:** `permissions.defaultMode: "auto"`. The reference lists its default as unset; auto is only the interactive default (2.1.284), so the key stays explicit.
 - The variants still set `idleCompaction: true`; they were not cleaned up.
+
+## 2026-12-02 Status Line
+
+Status line design, tests, and rejected options moved to [`statusline.md`](statusline.md). Token-relevant facts: `statusLine.refreshInterval` costs no tokens or rate-limit quota, and `used_percentage` counts against the full 1M window, not the 400k `auto` compaction window.
 
 ## Prefix Cost Model
 
