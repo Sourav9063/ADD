@@ -70,7 +70,8 @@
   "respondToBashCommands": false,
   "statusLine": {
     "type": "command",
-    "command": "bash ~/.claude/statusline-command.sh"
+    "command": "bash ~/.claude/statusline-command.sh",
+    "refreshInterval": 60
   },
   "viewMode": "focus",
   "feedbackDrafts": "off",
@@ -88,7 +89,7 @@
       "effortLevel": "high"
     }
   },
-  "autoCompactWindow": 500000,
+  "autoCompactWindow": "auto",
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
   "showClearContextOnPlanAccept": true,
