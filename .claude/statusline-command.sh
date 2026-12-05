@@ -12,8 +12,15 @@ input=$(cat)
 # Cache TTL left: promptCacheTtl (default 5m) minus the age of the transcript,
 # which is written on every API round trip. Bash extracts the path with a
 # regex to keep one jq process.
+# Only while the session holds cached tokens: after /clear (or before the first
+# response) current_usage is null, and the transcript mtime from the /clear
+# write would otherwise start a phantom countdown and notifications.
+cached=0
+for k in cache_read_input_tokens cache_creation_input_tokens; do
+  [[ $input =~ \"$k\"[[:space:]]*:[[:space:]]*([0-9]+) ]] && cached=$((cached + BASH_REMATCH[1]))
+done
 left=null
-if [[ $input =~ \"transcript_path\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+if ((cached > 0)) && [[ $input =~ \"transcript_path\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
   transcript=${BASH_REMATCH[1]}
   # GNU stat first: on Linux "stat -f" means filesystem stats and still exits 0.
   mtime=$(stat -c %Y "$transcript" 2>/dev/null || stat -f %m "$transcript" 2>/dev/null)
