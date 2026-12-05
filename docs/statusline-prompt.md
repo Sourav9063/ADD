@@ -33,19 +33,12 @@ From `.context_window`:
   `cache_read_input_tokens` (the prompt of the last request), shown as whole
   thousands: `150k`. Drop the whole segment when `current_usage` is absent,
   null, or sums to 0.
-- context % = tokens / auto-compact window, rounded. This matches `/context`.
-  Do not use `used_percentage`: it counts against the full
-  `context_window_size` (1M on current models) and is a rounded integer.
-- Auto-compact window, from `~/.claude/settings.json`:
-  `modelSettings.<model id>.autoCompactWindow` if numeric, else the top-level
-  `autoCompactWindow` if numeric; `"auto"` or unset means 400000 on a
-  1M-window model, otherwise `context_window_size`. Cap at
-  `context_window_size`.
-- Cache TTL left = `promptCacheTtl` (`"5m"`, `"1h"`; default 5m when absent or
-  unparsable) minus the seconds since the transcript file (`.transcript_path`)
-  was last modified, clamped at 0. The transcript is written on every API
-  round trip, so its mtime approximates the last cache refresh. Format like the
-  5h reset (`54m`, `0m`). Omit it when the transcript cannot be stat'ed.
+- context % = `used_percentage`, rounded. Since Claude Code 2.1.336 it counts
+  against the auto-compact window, matching `/context`; `context_window_size`
+  stays the full window. Do not read settings to work out the window.
+- Cache TTL left = `.prompt_cache.expires_at` (Unix epoch seconds) minus now,
+  clamped at 0. Format like the 5h reset (`54m`, `0m`). Omit it unless
+  `.prompt_cache.warm` is `true`, so a cleared or cold session shows nothing.
 
 ## Cache expiry notifications
 
@@ -53,9 +46,14 @@ Send a desktop notification when the cache TTL left drops under 10m, 5m, and
 2m: once per threshold per cache window, message
 `Prompt cache expires in <n>m`, subtitle the basename of `.cwd`.
 
-- Keep a state file per session in `${TMPDIR:-/tmp}` holding
-  `<transcript mtime>:<threshold>`. A new request changes the mtime and re-arms
-  all three; a skipped threshold (e.g. after sleep) fires only the lowest.
+- Keep a state file per `.session_id` in `${TMPDIR:-/tmp}` holding
+  `<last redraw> <expires_at>:<threshold>`, rewritten on every redraw. A new
+  request moves `expires_at` and re-arms all three; a skipped threshold fires
+  only the lowest.
+- Never notify on the first redraw after a gap over 150s since the last one:
+  the machine slept, and macOS also redraws during its brief dark wakes with
+  the lid shut, so a notification then is queued and shown late on waking.
+  Awake, `refreshInterval: 60` guarantees a redraw at least once a minute.
 - Never notify when the cache is already cold (0 left), so resuming an old
   session stays silent.
 - Use whichever notifier exists: `osascript` (macOS, sound "Glass"),
@@ -105,12 +103,12 @@ numbers should be what the eye reads first.
 ## Implementation
 
 - A single `bash` script at `~/.claude/statusline-command.sh`. Bash reads stdin
-  once, extracts `transcript_path` and `cwd` with a regex, computes the cache
-  TTL left once, handles notifications, then `exec`s one `jq -r` program on the
-  captured input with the TTL passed in. One `jq` per redraw, no network.
-- Portable across macOS, Linux, and Windows Git Bash/WSL: try GNU
-  `stat -c %Y` before BSD `stat -f %m` (on Linux `stat -f` means filesystem
-  stats and still exits 0), and validate the result is numeric.
+  once, extracts `prompt_cache.warm`, `prompt_cache.expires_at`, `session_id`
+  and `cwd` with a regex, computes the cache TTL left once, handles
+  notifications, then `exec`s one `jq -r` program on the captured input with
+  the TTL passed in. One `jq` per redraw, no network, no settings or
+  transcript reads.
+- Portable across macOS, Linux, and Windows Git Bash/WSL.
 - Register it in `~/.claude/settings.json` as
   `"statusLine": {"type": "command", "command": "bash ~/.claude/statusline-command.sh", "refreshInterval": 60}`.
   Without `refreshInterval` the status line redraws only on events, so the TTL
@@ -118,7 +116,7 @@ numbers should be what the eye reads first.
   no tokens or rate-limit quota.
 - Output exactly one line, no trailing newline noise.
 - Comment the non-obvious parts only: the even-burn/surplus math, the TTL
-  approximation, the notification state, and the styling rationale.
+  source, the notification state, and the styling rationale.
 
 ## Robustness
 
@@ -131,16 +129,16 @@ Verify with these inputs before reporting done, all of which must exit 0:
 - `{"model":{"id":"claude-haiku-4-5-20251001"}}` (should print just `Haiku`);
 - `{}` (should print an empty line);
 - a full payload with `NO_COLOR=1` (identical text, zero escapes);
-- `transcript_path` pointing at a missing file (no TTL);
+- `prompt_cache.warm: false`, and no `prompt_cache` (no TTL);
 - `current_usage: null` (no `CTX` segment);
-- 150.2k tokens on a 1M model with `autoCompactWindow` `"auto"`, unset,
-  `500000`, per-model `1000000`, and a malformed settings file (38%, 38%,
-  30%, 15%, 38%);
-- transcripts aged 1, 31, 50, and 70 minutes with a 1h TTL (green, yellow,
+- `expires_at` 50, 20, and 5 minutes ahead and 10 minutes past (green, yellow,
   red, red `0m`).
 
-Test notifications with a fake clock and a stub notifier on `PATH`, stepping
-from 15m left to 0: exactly three calls (9m, 4m, 1m), none on a repeat run.
+Test notifications with a fixed `expires_at`, a fake clock, and a stub
+notifier on `PATH`, stepping from 15m left to 0 every 60s: exactly three calls (9m,
+4m, 1m), none on a repeat run. Then simulate sleep: redraws every 4 minutes from
+40m left to expiry, and a 3h gap, must give no calls; waking with 12m left must
+give 9m, 4m, 1m.
 
 Show me the rendered output piped through `cat -v` so I can check the escapes.
 ````

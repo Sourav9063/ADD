@@ -97,7 +97,7 @@
   },
   "preferredNotifChannel": "auto",
   "autoCompactEnabled": true,
-  "idleCompaction": true,
+  "idleCompaction": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "autoCompactWindow": 500000

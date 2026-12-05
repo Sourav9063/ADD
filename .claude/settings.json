@@ -108,6 +108,7 @@
     "ii": "<Esc>"
   },
   "autoCompactEnabled": true,
+  "idleCompaction": false,
   "precomputeCompactionEnabled": false,
   "switchModelsOnFlag": false,
   "autoContinueAtUsageLimit": false,

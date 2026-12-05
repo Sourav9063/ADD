@@ -5,41 +5,30 @@
 # "remaining(surplus vs even-burn pace) time-to-reset".
 # One jq process per redraw; missing or wrongly typed fields are skipped.
 
-settings="$HOME/.claude/settings.json"
-[ -r "$settings" ] || settings=/dev/null
 input=$(cat)
+now=$(date +%s)
 
-# Cache TTL left: promptCacheTtl (default 5m) minus the age of the transcript,
-# which is written on every API round trip. Bash extracts the path with a
-# regex to keep one jq process.
-# Only while the session holds cached tokens: after /clear (or before the first
-# response) current_usage is null, and the transcript mtime from the /clear
-# write would otherwise start a phantom countdown and notifications.
-cached=0
-for k in cache_read_input_tokens cache_creation_input_tokens; do
-  [[ $input =~ \"$k\"[[:space:]]*:[[:space:]]*([0-9]+) ]] && cached=$((cached + BASH_REMATCH[1]))
-done
+# Cache TTL left from prompt_cache.expires_at, only while prompt_cache.warm is
+# true, so a cleared or cold session shows no countdown. Bash extracts the
+# fields with a regex to keep one jq process.
 left=null
-if ((cached > 0)) && [[ $input =~ \"transcript_path\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
-  transcript=${BASH_REMATCH[1]}
-  # GNU stat first: on Linux "stat -f" means filesystem stats and still exits 0.
-  mtime=$(stat -c %Y "$transcript" 2>/dev/null || stat -f %m "$transcript" 2>/dev/null)
-  if [[ $mtime =~ ^[0-9]+$ ]]; then
-    ttl=300
-    if [[ $(<"$settings") =~ \"promptCacheTtl\"[[:space:]]*:[[:space:]]*\"([0-9]+)([smh])\" ]]; then
-      case ${BASH_REMATCH[2]} in s) u=1 ;; m) u=60 ;; h) u=3600 ;; esac
-      ttl=$((BASH_REMATCH[1] * u))
-    fi
-    left=$((mtime + ttl - $(date +%s)))
-    ((left < 0)) && left=0
-  fi
+if [[ $input =~ \"warm\"[[:space:]]*:[[:space:]]*true ]] &&
+  [[ $input =~ \"expires_at\"[[:space:]]*:[[:space:]]*([0-9]+) ]]; then
+  expires=${BASH_REMATCH[1]}
+  left=$((expires - now))
+  ((left < 0)) && left=0
 fi
 
 # Desktop notification once per threshold (10m, 5m, 2m) in each cache window,
 # through osascript (macOS), notify-send (Linux), or powershell.exe (Windows
-# Git Bash, WSL). The state file holds "mtime:threshold" already notified, so a
-# new request re-arms all three, a skipped threshold fires only the lowest, and
-# a cold cache stays silent.
+# Git Bash, WSL). The per-session state file holds "<last redraw> <expires_at>:
+# <threshold notified>": a new request re-arms all three, a skipped threshold
+# fires only the lowest, and a cold cache stays silent.
+# Awake check: while awake, refreshInterval (60s) redraws at least once a
+# minute. A longer gap means the machine slept, and macOS also redraws during
+# its brief dark wakes while the lid is shut; a notification sent then is
+# queued and shown late, after waking. So the first redraw after a gap only
+# records the time, and notifications resume on the next one.
 notify() { # $1 message, $2 subtitle
   if command -v osascript >/dev/null; then
     osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Claude Code" subtitle (item 2 of argv) sound name "Glass"' -e 'end run' "$1" "$2"
@@ -57,44 +46,42 @@ notify() { # $1 message, $2 subtitle
   fi
 }
 
-if [[ $left != null ]] && ((left > 0 && left < 600)); then
-  if ((left < 120)); then mark=2; elif ((left < 300)); then mark=5; else mark=10; fi
-  state="${TMPDIR:-/tmp}/claude-cache-ttl-$(basename "$transcript" .jsonl)"
-  if [[ $(cat "$state" 2>/dev/null) != "$mtime:$mark" ]]; then
-    echo "$mtime:$mark" >"$state"
-    [[ $input =~ \"cwd\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && project=$(basename "${BASH_REMATCH[1]}")
-    (notify "Prompt cache expires in $((left / 60))m" "${project:-}" >/dev/null 2>&1 &)
+if [[ $input =~ \"session_id\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+  state="${TMPDIR:-/tmp}/claude-cache-ttl-${BASH_REMATCH[1]}"
+  prev='' notified=''
+  { read -r prev notified <"$state"; } 2>/dev/null
+  if [[ $left != null ]] && ((left > 0 && left < 600)) &&
+    [[ $prev =~ ^[0-9]+$ ]] && ((now - prev <= 150)); then
+    if ((left < 120)); then mark=2; elif ((left < 300)); then mark=5; else mark=10; fi
+    if [[ $notified != "$expires:$mark" ]]; then
+      notified="$expires:$mark"
+      [[ $input =~ \"cwd\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && project=$(basename "${BASH_REMATCH[1]}")
+      (notify "Prompt cache expires in $((left / 60))m" "${project:-}" >/dev/null 2>&1 &)
+    fi
   fi
+  echo "$now $notified" >"$state"
 fi
 
-# Settings load as raw text so malformed JSON falls back to the default window
-# instead of blanking the line.
-exec jq -r --rawfile st "$settings" --arg nc "${NO_COLOR:-}" --argjson left "$left" '
+exec jq -r --arg nc "${NO_COLOR:-}" --argjson left "$left" '
   def esc($c): if $nc == "" then "\u001b[\($c)m" else "" end;
   def cap: (.[0:1] | ascii_upcase) + (.[1:] | ascii_downcase);
   def dur: (. / 86400 | floor) as $d | (. % 86400 / 3600 | floor) as $h | (. % 3600 / 60 | floor) as $m
     | if $d > 0 then "\($d)d\($h)h" elif $h > 0 then "\($h)h\($m)m" else "\($m)m" end;
 
   # Context: prompt tokens of the last request (uncached input + cache writes +
-  # cache reads) as a share of the auto-compact window, matching /context.
-  # Claude Code reports used_percentage against the full 1M window instead.
-  # Window: modelSettings.<model>.autoCompactWindow, else the top-level key;
-  # "auto" or unset is 400k on 1M models; capped at the model window.
-  def ctx($model):
+  # cache reads), and used_percentage, which counts against the auto-compact
+  # window like /context (Claude Code 2.1.336+).
+  def ctx:
     (.current_usage? | objects
       | [.input_tokens, .cache_creation_input_tokens, .cache_read_input_tokens]
       | map(numbers) | add // 0 | select(. > 0)) as $t
-    | (.context_window_size? | numbers) as $size
-    | ($st | fromjson? // {}) as $cfg
-    | ([$cfg.modelSettings?[$model]?.autoCompactWindow?, $cfg.autoCompactWindow?]
-       | map(numbers) | first // (if $size >= 1000000 then 400000 else $size end)
-       | [., $size] | min) as $win
+    | (.used_percentage? | numbers) as $p
     # TTL colour: green at 30m+, yellow at 15-29m, red below 15m.
     | (if $left != null then
         (if $left >= 1800 then "2;32" elif $left >= 900 then "2;33" else "2;31" end) as $k
         | " " + esc($k) + ($left | dur) + esc("0")
       else "" end) as $ttl
-    | "CTX \($t / 1000 | round)k(\($t * 100 / $win | round)%)" + $ttl;
+    | "CTX \($t / 1000 | round)k(\($p | round)%)" + $ttl;
 
   # remaining% is what is left of the quota. $left * 100 / $len is the share
   # of the window still on the clock: what you would have left burning evenly.
@@ -111,7 +98,7 @@ exec jq -r --rawfile st "$settings" --arg nc "${NO_COLOR:-}" --argjson left "$le
 
   [ (.model?.id? | strings | ltrimstr("claude-") | split("-")[0] // "" | select(length > 0) | cap),
     (.effort?.level? | strings | select(length > 0) | cap),
-    ((.model?.id? | strings) // "") as $m | (.context_window? | objects | ctx($m)),
+    (.context_window? | objects | ctx),
     (.rate_limits?.five_hour? | objects | win(18000)),
     (.rate_limits?.seven_day? | objects | win(604800))
   ] | join(" " + esc("1") + "•" + esc("0") + " ")
