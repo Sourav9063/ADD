@@ -19,11 +19,13 @@ if [[ $input =~ \"warm\"[[:space:]]*:[[:space:]]*true ]] &&
   ((left < 0)) && left=0
 fi
 
-# Desktop notification once per threshold (10m, 5m, 2m) in each cache window,
-# through osascript (macOS), notify-send (Linux), or powershell.exe (Windows
-# Git Bash, WSL). The per-session state file holds "<last redraw> <expires_at>:
-# <threshold notified>": a new request re-arms all three, a skipped threshold
-# fires only the lowest, and a cold cache stays silent.
+# Desktop notification once per threshold (under 10m, 5m, 3m) in each cache
+# window, through osascript (macOS), notify-send (Linux), or powershell.exe
+# (Windows Git Bash, WSL). Every open session runs its own status line and
+# warns for itself; the subtitle is the last folder of cwd. The
+# per-session state file holds "<last redraw> <expires_at>:<threshold
+# notified>": a new request re-arms all three, a skipped threshold fires only
+# the lowest, and a cold cache stays silent.
 # Awake check: while awake, refreshInterval (60s) redraws at least once a
 # minute. A longer gap means the machine slept, and macOS also redraws during
 # its brief dark wakes while the lid is shut; a notification sent then is
@@ -50,14 +52,16 @@ if [[ $input =~ \"session_id\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
   state="${TMPDIR:-/tmp}/claude-cache-ttl-${BASH_REMATCH[1]}"
   prev='' notified=''
   { read -r prev notified <"$state"; } 2>/dev/null
-  if [[ $left != null ]] && ((left > 0 && left < 600)) &&
-    [[ $prev =~ ^[0-9]+$ ]] && ((now - prev <= 150)); then
-    if ((left < 120)); then mark=2; elif ((left < 300)); then mark=5; else mark=10; fi
-    if [[ $notified != "$expires:$mark" ]]; then
-      notified="$expires:$mark"
-      [[ $input =~ \"cwd\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && project=$(basename "${BASH_REMATCH[1]}")
-      (notify "Prompt cache expires in $((left / 60))m" "${project:-}" >/dev/null 2>&1 &)
-    fi
+  mark=''
+  if [[ $left != null ]] && ((left > 0 && left < 600)); then
+    if ((left < 180)); then mark=3; elif ((left < 300)); then mark=5; else mark=10; fi
+  fi
+  if [[ $mark ]] && [[ $prev =~ ^[0-9]+$ ]] && ((now - prev <= 150)) &&
+    [[ $notified != "$expires:$mark" ]]; then
+    notified="$expires:$mark"
+    project=''
+    [[ $input =~ \"cwd\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && project=$(basename "${BASH_REMATCH[1]}")
+    (notify "Prompt cache expires in $((left / 60))m" "$project" >/dev/null 2>&1 &)
   fi
   echo "$now $notified" >"$state"
 fi

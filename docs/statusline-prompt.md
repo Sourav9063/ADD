@@ -43,8 +43,9 @@ From `.context_window`:
 ## Cache expiry notifications
 
 Send a desktop notification when the cache TTL left drops under 10m, 5m, and
-2m: once per threshold per cache window, message
-`Prompt cache expires in <n>m`, subtitle the basename of `.cwd`.
+3m: once per threshold per cache window, per session, message `Prompt cache expires in <n>m`,
+subtitle the basename of `.cwd`. Every open session runs its own status line and warns for
+itself.
 
 - Keep a state file per `.session_id` in `${TMPDIR:-/tmp}` holding
   `<last redraw> <expires_at>:<threshold>`, rewritten on every redraw. A new
@@ -136,9 +137,9 @@ Verify with these inputs before reporting done, all of which must exit 0:
 
 Test notifications with a fixed `expires_at`, a fake clock, and a stub
 notifier on `PATH`, stepping from 15m left to 0 every 60s: exactly three calls (9m,
-4m, 1m), none on a repeat run. Then simulate sleep: redraws every 4 minutes from
+4m, 2m), none on a repeat run. Then simulate sleep: redraws every 4 minutes from
 40m left to expiry, and a 3h gap, must give no calls; waking with 12m left must
-give 9m, 4m, 1m.
+give 9m, 4m, 2m.
 
 Show me the rendered output piped through `cat -v` so I can check the escapes.
 ````
