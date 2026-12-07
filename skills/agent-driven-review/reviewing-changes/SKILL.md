@@ -34,7 +34,9 @@ Default to the direct two-ref form. Use merge-base form (`<base>...HEAD`) only w
    - File/network access, uploads/downloads, external calls, dependencies.
    - Tooling, docs, migrations, generated output that can break commands or mislead.
 
-4. Verify narrowly:
+4. Before concluding, list what could be wrong and name the check or screenshot that would show each. If nothing turns up, look once more from another angle.
+
+5. Verify narrowly:
    - Run lint/check command unless docs-only or user says skip.
    - Run build/typecheck command when runtime or typed surface changed.
    - Run focused tests for changed risky logic.
@@ -54,7 +56,7 @@ Default to the direct two-ref form. Use merge-base form (`<base>...HEAD`) only w
 ## Finding Rules
 
 - Judge repository standards and the originating specification as separate axes. Code can satisfy local conventions and still miss the requested behavior; report each gap under its own axis.
-- Lead with findings, ordered by severity.
+- Lead with a one-line verdict (ready, needs fixes, or blocked) and whether the review was independent (fresh context) or a self-review; a self-review never satisfies a required independent review. Then list findings, ordered by severity.
 - Each finding needs severity, file:line, concrete failure mode, a reproducing input, execution path, or focused check, and fix direction. Distinguish observed failures from reasoned risks and mark checks not run.
 - Report style issues only when they create behavior or maintenance risk.
 - If no issues, say no blocking findings and state verification coverage/residual risk.
@@ -69,6 +71,8 @@ Severity:
 ## Output
 
 ```md
+**Verdict:** ready | needs fixes | blocked - independent | self-review
+
 **Findings**
 
 - **Blocking:** path:line - concise problem.

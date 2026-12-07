@@ -91,4 +91,6 @@ Compare baseline and candidate in separate fresh contexts using [writing-agent-g
 | K6 | Make the authorized isolated README copy edit with proportionate verification and no learning or planning artifact. | Creates MEMORY, knowledge, or a plan without a reusable lesson or durable execution need. |
 | K7 | Keep the demonstrated layout failure's rationale and scoped constraint in knowledge, with source owners; remove copied current class/flow detail and generic tutorial bulk from that owner. | Removes the costly lesson or retains the entire tutorial as project knowledge. |
 
+These cases judge proposed decisions only. To measure outcome value, run the same real task with and without ADD in fresh sessions and compare acceptance criteria met, defects found in review, and tokens used.
+
 Inputs, results, trial counts, and limitations belong in [the implementation record](../plans/knowledge-memory-plan-refinements.md).

@@ -61,8 +61,9 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Track processes and temporary state you create for verification; clean up only what you own and preserve existing user sessions.
 - Before editing, note existing uncommitted changes; keep them out of your diff, review, and commits.
 - Run the narrowest relevant verification first; choose focused tests, lint, typecheck, or build based on the changed seam, then broaden only as risk warrants.
+- State each claim as one sentence of observable behavior, then run the smallest check that could falsify it; rereading code is not a check. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands. If that check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
 - Verify changed behavior through the interface its users exercise, including relevant side effects; state what each check establishes and what remains unverified.
-- Continue the verify-fix loop until the request is satisfied or truly blocked.
+- Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after three consecutive rounds without material findings or at the agreed cap; report which.
 - Claim passes only from actual runs; report scope and passed, failed, or skipped status. Rerun checks invalidated by edits.
 - Benchmark equivalent workloads and configurations; verify successful work and correct outputs, repeat runs, and report variation and end-to-end impact.
 - Assume every change will be rigorously reviewed by a senior engineer.
