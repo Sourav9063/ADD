@@ -291,13 +291,13 @@ Explain decisions, rationale, constraints, and source owners. Put tutorials/API 
 
 `agents/plans/` holds execution state: goal, decisions, open questions, risks, and ordered tasks with checkpoints. A plan steers work; it never defines current behavior. Record acceptance criteria in the plan's goal as numbered, checkable items, or state them before implementation when no plan is warranted; an approved change edits the item with its date.
 
-Keep status, remaining checkpoints, and dependencies near the top; distinguish local implementation from release. Rewrite changed status, goals, and decisions to current truth, noting what each replaced in one dated line; link evidence rather than inline it. Indexes navigate; owning plans hold progress.
+Keep status, remaining checkpoints, and dependencies near the top; distinguish local implementation from release. Rewrite changed status, goals, and decisions to current truth, noting what each replaced in one dated line; link evidence, with the commit it ran against, rather than inline it. Indexes navigate; owning plans hold progress.
 
 Give each open question an ID, owner, what it blocks, and a recommendation; a risk awaiting someone's answer is one. Move answers into the owning plan's decisions or knowledge and delete the question.
 
-Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss. Split work into ordered, independently verifiable tasks with a checkpoint each; when committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
+Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss. Split work into ordered, independently verifiable tasks with a checkpoint each, riskiest or least certain first so a wrong design fails early; when committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
 
-Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices.
+Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices. Before long or unattended runs, record time, token, and round limits; record why a run stops early.
 
 Before writing:
 
@@ -311,7 +311,7 @@ For public-contract, migration, security-boundary, or cross-repository plans, re
 
 - Update the plan as verified facts emerge, including unlisted files a task needs; mark a task done only after its checkpoint passes.
 - At task boundaries or past ~200 lines, move durable decisions to knowledge and cut detail linked evidence holds.
-- When implementation reveals a material decision the plan does not cover, a request contradicts its goal or acceptance criteria, or an acceptance criterion proves ambiguous or impossible, pause, record it in the plan, and resolve it with the user before continuing.
+- When implementation reveals a material decision the plan does not cover, a request contradicts its goal or acceptance criteria, or an acceptance criterion proves ambiguous or impossible, pause, record it in the plan, and resolve it with the user before continuing. When unattended work is authorized, take the reversible default instead, log it with its reason in the plan's decisions, and flag it in the final report; still pause for irreversible choices.
 - When code has diverged from the plan's execution state, trust the code and revise the plan.
 - When resuming, re-read the plan, re-verify in code every unverified claim about current code, then continue from the first incomplete task.
 - When work traces a complex subsystem, such as authentication, authorization, caching, data sync, or deployment, across many files, create or extend its one knowledge file mapping that code.
@@ -402,8 +402,9 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Track processes and temporary state you create for verification; clean up only what you own and preserve existing user sessions.
 - Before editing, note existing uncommitted changes; keep them out of your diff, review, and commits.
 - Run the narrowest relevant verification first; choose focused tests, lint, typecheck, or build based on the changed seam, then broaden only as risk warrants.
+- State each claim as one sentence of observable behavior, then run the smallest check that could falsify it; rereading code is not a check. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands. If that check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
 - Verify changed behavior through the interface its users exercise, including relevant side effects; state what each check establishes and what remains unverified.
-- Continue the verify-fix loop until the request is satisfied or truly blocked.
+- Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after three consecutive rounds without material findings or at the agreed cap; report which.
 - Claim passes only from actual runs; report scope and passed, failed, or skipped status. Rerun checks invalidated by edits.
 - Benchmark equivalent workloads and configurations; verify successful work and correct outputs, repeat runs, and report variation and end-to-end impact.
 - Assume every change will be rigorously reviewed by a senior engineer.
@@ -485,7 +486,7 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 
 ### Testing
 
-- Test observable behavior at the seam rather than implementation detail, one coherent behavior per test. Assess whether a plausible behavioral regression would fail the test and a behavior-preserving internal change would leave it passing.
+- Test observable behavior at the seam rather than implementation detail, one coherent behavior per test. Assess whether a plausible behavioral regression would fail the test and a behavior-preserving internal change would leave it passing. For tests guarding critical behavior, temporarily break that behavior, confirm the test fails, then restore it.
 - Complete one behavior's red-green-refactor cycle before adding the next; let each result inform the next test. Reproduce a bug with a failing test before fixing it where practical, and say so when it is not. Confirm failure exposes the intended defect.
 - Derive expectations from requirements or worked examples, never the implementation.
 - Keep tests fast, isolated, and deterministic: no sleeps, no uncontrolled shared state, no uncontrolled network or external service.
