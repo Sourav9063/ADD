@@ -1,0 +1,25 @@
+{
+  "colorScheme": "dark",
+  "model": "Gemini 4 Hydrogen (High)",
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline.sh"
+  },
+  "toolPermission": "always-proceed",
+  "trustedWorkspaces": [
+    "/Users/Sourav/Documents/Pathao/route-repo/mapsense",
+    "/Users/Sourav/Documents/Personal/watchtogether",
+    "/Users/Sourav/Documents/Pathao/strike-repo/strike-ui",
+    "/Users/Sourav/Documents/Personal/prizebond",
+    "/Users/Sourav/Documents/Pathao/ytb",
+    "/Users/Sourav/Documents/Pathao/route-repo/osrm-frontend",
+    "/Users/Sourav/Documents/Pathao/alexander",
+    "/Users/Sourav/Documents/Pathao/AGENT ROUTING/safar-app",
+    "/Users/Sourav/Documents/Pathao/engineroom",
+    "/Users/Sourav/Documents/Personal/ADD",
+    "/Users/Sourav/Documents/Personal/notes",
+    "/Users/Sourav/Documents/Personal/hyperframe",
+    "/Users/Sourav/Documents/Personal/hyperframe-non-tech",
+    "/Users/Sourav/Documents/Personal/CV"
+  ]
+}
