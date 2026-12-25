@@ -1,6 +1,6 @@
 # Harness Context Tuning
 
-What Claude Code settings cost in context prefix tokens, and which levers matter. Verified 2026-09-08 against Claude Code 2.1.263 on Opus 5 in this repository. Rechecked 2026-09-23 on 2.1.280 and Opus 5.5; see [2026-09-23 Recheck](#2026-09-23-recheck), which overrides anything older where they disagree. Config decisions changed 2026-09-26; see [2026-09-26 Config Update](#2026-09-26-config-update). Settings rechecked against the changelog through 2.1.296 on 2026-10-10; see [2026-10-10 Changelog Review](#2026-10-10-changelog-review). Rechecked through 2.1.300 on 2026-10-15; see [2026-10-15 Changelog Review](#2026-10-15-changelog-review). Rechecked through 2.1.327 on 2026-11-18; see [2026-11-18 Changelog Review](#2026-11-18-changelog-review). Rechecked through 2.1.337 on 2026-12-06; see [2026-12-06 Changelog Review](#2026-12-06-changelog-review).
+What Claude Code settings cost in context prefix tokens, and which levers matter. Verified 2026-09-08 against Claude Code 2.1.263 on Opus 5 in this repository. Rechecked 2026-09-23 on 2.1.280 and Opus 5.5; see [2026-09-23 Recheck](#2026-09-23-recheck), which overrides anything older where they disagree. Config decisions changed 2026-09-26; see [2026-09-26 Config Update](#2026-09-26-config-update). Settings rechecked against the changelog through 2.1.296 on 2026-10-10; see [2026-10-10 Changelog Review](#2026-10-10-changelog-review). Rechecked through 2.1.300 on 2026-10-15; see [2026-10-15 Changelog Review](#2026-10-15-changelog-review). Rechecked through 2.1.327 on 2026-11-18; see [2026-11-18 Changelog Review](#2026-11-18-changelog-review). Rechecked through 2.1.337 on 2026-12-06; see [2026-12-06 Changelog Review](#2026-12-06-changelog-review). Rechecked through 2.1.350 on 2026-12-17; see [2026-12-17 Changelog Review](#2026-12-17-changelog-review). Rechecked through 2.1.358 on 2026-12-25; see [2026-12-25 Changelog Review](#2026-12-25-changelog-review).
 
 Supersedes two earlier passes. See [Superseded Findings](#superseded-findings) before trusting any older number.
 
@@ -247,6 +247,61 @@ Claude Code 2.1.337. Checked against the changelog from 2.1.328; no token effect
 - **Behavior note:** from 2.1.333, compaction no longer re-attaches uploaded files, downloads, or saved tool results; Claude re-reads them on demand.
 - **Optional, not adopted:** `PreSkillShellCommand` (2.1.332) and `Interrupt` (2.1.335) hook events; the `/plugin` "Example prompts" switch (2.1.333); `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` (2.1.337), relevant only to `claude -p` workers in auto mode, which now exit 1 when auto mode could not check an action.
 - **Not relevant here:** Bedrock, Foundry, Agent Platform, Admin Console, mods, self-hosted runner, SDK, cloud, and proxy keys (`BASH_DEFAULT_BACKGROUND_TIMEOUT_MS`, `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION`, `allowedAdminConsoleOrgUUIDs`, `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT`), `mcp_tool` hook `onFailure` (MCP denied), skill `background: false`, and progress-summary cost changes (summaries disabled).
+
+## 2026-12-17 Changelog Review
+
+Claude Code 2.1.350. Checked against the changelog from 2.1.338 (no entry found) through 2.1.350; no settings changed and no token effects were measured.
+
+- **Built-in Claude Platform docs plugin** (2.1.349) loads in `.claude/settings.json` sessions even though `skillOverrides` turns `claude-api` off. Its MCP server adds deferred tools and server instructions to the prefix. Not measured and not disabled.
+- **`promptCacheTtl: "1h"`** now also sets the TTL for `/btw` after a break (2.1.339); before, `subagentPromptCacheTtl` did. No change needed.
+- **`disableRemoteControl`** (2.1.339): read differently; to re-enable Remote Control where it is off, remove `disableRemoteControl: true`. Remote Control now asks in the terminal before turning on by default. Only `.claude/settings.ask.json` and `.claude/settings.rc.json` set the key. Unverified whether those variants behave as before.
+- **Numeric env vars** (2.1.339): a `k` suffix means thousands, and duration strings like `60s` are ignored. Env values here are flags and model names, so nothing is affected.
+- **Auto mode** (`defaultMode` in every file):
+  - It asks instead of refusing when its check cannot run (2.1.339).
+  - It ignores approvals from hooks in skills, commands, and agents (2.1.345).
+  - It checks Claude's edits to scripts that `PreToolUse` and `PermissionRequest` hooks run (2.1.346). `rtk hook claude` lives outside the repository.
+  - `git status`, `diff`, and `log` outside the repository ask first (2.1.349).
+- **Bash rules and `xargs`** (2.1.347): allow rules such as `Bash(rm *)` no longer cover commands run through `xargs`. The `ask` variant uses ask rules (`Bash(rm *)`, `Bash(mv *)`, and others). Unverified whether they now catch the `xargs` form. Related: accept-edits mode asks before every `mv` (2.1.340), and `rm` of home, the whole disk, or a top-level system folder is always refused (2.1.347).
+- **`CLAUDE_CONFIG_DIR`** (2.1.347): when set, `~/.claude` instructions no longer load. It is unset here; setting it would drop the user `CLAUDE.md` and `RTK.md`.
+- **`MEMORY.md` is no longer treated as strict instructions** (2.1.348); strict rules belong in `CLAUDE.md`. Assumed to cover only Claude Code's auto memory, which `autoMemoryEnabled: false` turns off; unverified. The harness does not load `agents/MEMORY.md`; the `project-memory` skill reads it.
+- **Subagent concurrency default rose from 20 to 64** (2.1.349). `Agent` is denied, so this only matters in `.claude/settings.subagents.json`.
+- **Renamed:** `/release-notes` is now `/changelog` (2.1.345). Nothing in the repository references it.
+- **Optional, not adopted:**
+  - `attachments` in `UserPromptSubmit` hook input (2.1.348).
+  - `/code-review --include-nits`, since minor findings are hidden by default on some models (2.1.348).
+  - `CLAUDE_CODE_WEB_SEARCH_MODEL` (2.1.349).
+  - `customHeadersHelper` (2.1.341).
+  - `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG` (2.1.339).
+  - `sandbox.allowNewRepositories` (2.1.346); no sandbox is configured here.
+  - MCP events, MCP tasks, and skills from MCP servers (beta, 2.1.347 and 2.1.349).
+- **Not relevant here:**
+  - Bedrock, Vertex, and Foundry sign-in or models.
+  - Managed-only keys: `lockedEffortLevel`, `permissions.webFetchAllowRulesSkipAsk`, `sandbox.allowManagedExcludedCommandsOnly`, `managed.require_loaded_settings`.
+  - Self-hosted runner.
+  - Linux sandbox binaries, TLS certificate checks, and Windows fixes.
+  - OpenTelemetry.
+  - `/design-*` removals.
+  - `claude -p` account switching.
+
+## 2026-12-25 Changelog Review
+
+Claude Code 2.1.358. Checked against the changelog from 2.1.351 and the settings and model configuration references; no settings changed and no token effects were measured.
+
+- **Opus 5.6 and Sonnet 5.6** (2.1.354) are what `opus` and `sonnet` now resolve to, with a 1M window and default effort `medium`. The settings files here set `model: "opus"`, so those sessions move to Opus 5.6.
+- **Saved 5.5 levels do not carry over.** No `modelSettings` here names a 5.6 model.
+  - As a project file, the top-level `effortLevel` applies to the 5.6 models: `medium` in `.claude/settings.json`.
+  - Copied to `~/.claude/settings.json`, the top-level key is ignored for them, so they run at their `medium` default. Sonnet therefore drops from the `high` set for 5.5.
+  - A project top-level `effortLevel` outranks a level saved in user settings, so in this repository a saved `/effort` pick for a 5.6 model does not decide later sessions.
+  - For other levels, add `claude-opus-5-6` and `claude-sonnet-5-6` entries to `modelSettings`.
+- **Full model IDs stay on 5.5:** `CLAUDE_CODE_SUBAGENT_MODEL` (dormant while `Agent` is denied) and `fallbackModel`.
+- **`autoCompactWindow`:** a window saved per model for 5.5 does not carry over. The top-level key in `.claude/settings.json` (`"auto"`) and `.claude/settings.subagents.json` (`500000`) is not tied to a model.
+- **Auto mode shows Claude the `permissions.deny` rules** (2.1.353), so scoped rules such as `Read(**/.env)` may now add a little context, unlike the "save nothing" note above. Unmeasured.
+- **Auto mode and ask rules** (2.1.352): a recursive delete that the safety check flags is blocked even when an ask rule covers it. Affects `.claude/settings.ask.json`.
+- **Skills from MCP servers are generally available** (2.1.353), superseding the beta note of 2026-12-17.
+- **`/doctor prompt-audit`** (2.1.354) now flags writing-style rules such as "sacrifice grammar". That phrase is in `skills/agent-driven-development/communication/SKILL.md` and `AGENTS_STANDALONE.md`. Not run and not changed.
+- **Idle compaction** repeating while freeing little was fixed (2.1.353). `idleCompaction` stays `false`.
+- **Notification changes** are in [`notifications.md`](notifications.md#changes-in-21352-to-21358).
+- **Nothing else needs a config change.** 2.1.351 and 2.1.355 to 2.1.358 list only reliability fixes and one Windows auto mode change.
 
 ## Prefix Cost Model
 

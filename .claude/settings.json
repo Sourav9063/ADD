@@ -99,6 +99,11 @@
       "options": {
         "instructionFiles": "claude-md-or-agents-md"
       }
+    },
+    "cc-plugin-easel@builtin": {
+      "options": {
+        "autoCharts": false
+      }
     }
   },
   "plansDirectory": "./agents/plans",
@@ -108,11 +113,12 @@
     "ii": "<Esc>"
   },
   "autoCompactEnabled": true,
-  "idleCompaction": false,
   "precomputeCompactionEnabled": false,
+  "idleCompaction": false,
   "switchModelsOnFlag": false,
   "autoContinueAtUsageLimit": false,
   "isolatePeerMachines": true,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "tui": "fullscreen"
 }
