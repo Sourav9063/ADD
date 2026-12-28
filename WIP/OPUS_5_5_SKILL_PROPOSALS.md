@@ -59,7 +59,7 @@ Each entry: target, proposed text, the article claim behind it, and the failure 
 
 ### 6. Subagent fan-out with evidence checks
 
-- Target: `skills/agent-driven-development/spec-driven-development/SKILL.md`, Plans, after the independent-review paragraph.
+- Target: `skills/agent-driven-development/spec-driven-development/SKILL.md`, after the Independent Review section.
 - Text:
   > For audits, migrations, or reviews across a large codebase, give each independent slice its own subagent, check each report's evidence before accepting it, and consolidate the results into one table in the plan.
 - Claim: testers had Opus 5.5 coordinate parallel subagents on long audits and migrations.

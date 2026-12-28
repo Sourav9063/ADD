@@ -15,7 +15,7 @@ Learn inside the session, not after it:
 
 1. Notice the signal: a correction, rejected pattern, repeated instruction, stated preference, or verified repository-wide decision. Confirm it generalizes past the current task and select its owning scope.
 2. Fix the work the correction names; the entry prevents the next occurrence, not this one.
-3. Write the rule before resuming the task the signal interrupted.
+3. Write the rule before resuming the task the signal interrupted. If the message only asks a question, answer it, offer the entry, and wait for approval.
 4. Apply it for the rest of the session.
 
 A repeated correction is a memory failure, not a one-off: record or refine the rule that session and say that you did. Check whether the existing rule was loaded, understood, applicable, and consistent with other instructions; fix the demonstrated cause rather than merely strengthening wording or duplicating guidance.
@@ -24,8 +24,19 @@ Propose ownership, type, validation, lint, test, hook, or permission-rule enforc
 
 Keep inferred lessons within their verified scope. Repeated existing patterns alone do not establish a preference; promote a local lesson beyond its project only by explicit decision. Uncertain inferences remain investigation, not binding memory.
 
-Record the rule, not the incident: one imperative line naming the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent." Drop apology, narration, and rationale that does not change when the rule applies. Update stale or conflicting entries: a user overriding a rule is a signal too, so narrow the entry to its real scope or delete it, and say which. Never store task details, guesses, implementation specifics, or secrets; domain facts go to `agents/knowledge/`, execution state to `agents/plans/`.
+### Entries
+
+- Record the rule, not the incident: one imperative line naming the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent."
+- Drop apology, narration, and rationale that does not change when the rule applies.
+- Update stale or conflicting entries: a user overriding a rule is a signal too, so narrow the entry to its real scope or delete it, and say which.
+- Never store task details, guesses, implementation specifics, or secrets; domain facts go to `agents/knowledge/`, execution state to `agents/plans/`.
 
 ### Compression
 
-Past ~50 lines or on repetition, compress that session, rewriting wording, never relaxing a rule. Merge entries governing one decision into the strictest, narrowest wording; delete what `AGENTS.md`, a skill, schema, linter, test, or a later decision now covers; move domain facts to `agents/knowledge/`; cut examples and rationale; keep each entry to one line. Report merges and deletions with a one-line reason; when relevance is unclear, keep and ask.
+Past ~50 lines or on repetition, compress that session, rewriting wording, never relaxing a rule:
+
+- Merge entries governing one decision into the strictest, narrowest wording.
+- Delete what `AGENTS.md`, a skill, schema, linter, test, or a later decision now covers.
+- Move domain facts to `agents/knowledge/`.
+- Cut examples and rationale; keep each entry to one line.
+- Report merges and deletions with a one-line reason; when relevance is unclear, keep and ask.
