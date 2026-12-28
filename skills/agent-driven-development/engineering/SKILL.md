@@ -28,11 +28,12 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Push back on libraries, patterns, or instructions only when they create a concrete correctness, security, compatibility, or maintainability cost; explain the flaw and propose a better fit.
 - Find the seam: the narrowest boundary where the change belongs. Identify its consumers before changing it.
 - Before adding a route, handler, component, variable, or CI setting, open the nearest existing one of the same kind and follow it. If you must deviate, say so before editing.
+- When a broad change depends on taste, such as style, layout, or wording, finish one representative piece and get approval before doing the rest.
 - For cross-cutting changes, enumerate relevant entry points, clients, adapters, contracts, inverse and recovery behavior, and documentation. Mark each applicable or explicitly excluded.
 
 ### Design
 
-- Start with the simplest working local pattern. Handle realistic failures: invalid input, partial failures, timeouts, concurrency, and external-system errors.
+- Start with the simplest working local pattern. Handle realistic failures: invalid input, partial failures, timeouts, concurrency, and external-system errors. For external data, decide what happens with unknown enum values and very large counts.
 - For retried or repeatable operations, preserve idempotency where required. Identify operations that must be atomic; use appropriate transaction or concurrency controls to prevent partial application from corrupting state.
 - Map trust boundaries before designing the change: where untrusted data enters, which components need which privileges, and where secrets and personal data flow. Default to least privilege and never log or leak them.
 - Surface actionable errors and emit structured, non-sensitive logs at operationally significant production boundaries.
@@ -48,6 +49,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 ### Scope
 
 - Apply `coding` to every line you write or change.
+- Leave the Git index, branches, and history to the user unless asked. You may still edit files that have staged changes.
 - Keep each change coherent and reviewable. When authorized to commit, land one logical change per commit, keep the default branch releasable at every commit, and write a message that explains why the change matters.
 - Before branching or comparing branches, fetch and use the current remote ref. If the fetch fails, stop before committing or giving push commands.
 - Keep edits surgical; every changed line must trace to the request.
@@ -68,6 +70,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after one round without material findings or at the agreed cap; report which.
 - Claim passes only from actual runs; report the command, its decisive output, scope, and passed, failed, or skipped status. Rerun checks invalidated by edits.
 - Benchmark equivalent workloads and configurations; verify successful work and correct outputs, repeat runs, and report variation and end-to-end impact.
+- Before reporting done, recheck the changes you made. Remove unrequested changes, unlikely guards, extra comments, and helpers that duplicate existing ones.
 - Assume every change will be rigorously reviewed by a senior engineer.
 - Impress with sound judgment and high-leverage solutions that optimize for reviewability, reuse of existing capabilities, clear behavior, strong verification, improved DX.
 

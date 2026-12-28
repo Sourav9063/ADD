@@ -35,6 +35,18 @@ All seven `agent-driven-development/` and `agent-driven-review/` skill bodies we
 
 No trigger or behavioral comparison was run.
 
+## Rules From Pathao Sessions (2026-12-28)
+
+The user's Pathao transcripts and project memories showed corrections the core skills did not cover. Each became one short rule:
+
+- **Git ownership** (`engineering`): at least five projects had recorded it separately. The staged-files sentence is there because "treat staged files as read-only" can stop an agent from editing them.
+- **Final recheck** (`engineering`): the user had to ask for unrequested changes, unlikely guards, and comments to be removed after a fix. It says recheck, not reread, because the changes are already in context.
+- **Sample before broad taste changes** (`engineering`): the seven-skill compaction was rejected only after all of it was done.
+- **External data extremes** (`engineering`): the user twice had to ask about arbitrary status strings and large error counts.
+- **Plain words and paste-ready output** (`communication`): repeated "what does this mean?" questions and requests for paste-ready formats.
+
+Rejected: a script that checks plan and memory size, and a script that syncs skills into projects.
+
 ## Avoided Duplication
 
 - Add no further generic planning, testing, or verification rules without repeated failures or a confirmed cross-tool gap.

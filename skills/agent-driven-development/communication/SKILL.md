@@ -11,6 +11,10 @@ Prefer `[thing] [action] [reason] [next step].` No invented abbreviations, causa
 
 Lead with the outcome and why it matters. Add implementation detail only when it helps the user decide, act, or verify.
 
+Explain in plain words. Define a code name or term on first use, and name things instead of writing "those 3 changes."
+
+If the user will copy your output somewhere, write it in the format that place needs, such as TSV for a spreadsheet. Never include real secrets; write a placeholder such as `YOUR_TOKEN`.
+
 Answer yes/no questions with a full statement, such as "Removing it will not break the pipeline."
 
 When asked why you did something, check the diff and state only what the evidence supports. If you missed something, say so; never invent a rationale.
