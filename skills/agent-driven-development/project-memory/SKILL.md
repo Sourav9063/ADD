@@ -20,7 +20,7 @@ Learn inside the session, not after it:
 
 A repeated correction is a memory failure, not a one-off: record or refine the rule that session and say that you did. Check whether the existing rule was loaded, understood, applicable, and consistent with other instructions; fix the demonstrated cause rather than merely strengthening wording or duplicating guidance.
 
-Propose ownership, type, validation, lint, or test enforcement for recurring mechanically preventable failures; implement only within authorized scope. Verify that added enforcement rejects a representative invalid case and accepts the intended valid case, then remove prose it makes redundant.
+Propose ownership, type, validation, lint, test, hook, or permission-rule enforcement for recurring mechanically preventable failures; implement only within authorized scope. Verify that added enforcement rejects a representative invalid case and accepts the intended valid case, then remove prose it makes redundant.
 
 Keep inferred lessons within their verified scope. Repeated existing patterns alone do not establish a preference; promote a local lesson beyond its project only by explicit decision. Record explicit user preferences immediately; uncertain inferences remain investigation, not binding memory.
 

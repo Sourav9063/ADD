@@ -21,7 +21,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 
 ### Before Coding
 
-- Inspect relevant code and think before coding.
+- Inspect relevant code before coding.
 - State material assumptions, tradeoffs, and uncertainty.
 - For unclear plans, designs, or instructions, explore the code first and state plausible interpretations without choosing silently.
 - Ask only the smallest set of decision-blocking questions, one concise question at a time when practical; use selectable options when useful.
@@ -63,8 +63,8 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Run the narrowest relevant verification first; choose focused tests, lint, typecheck, or build based on the changed seam, then broaden only as risk warrants.
 - State each claim as one sentence of observable behavior, then run the smallest check that could falsify it; rereading code is not a check. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands. If that check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
 - Verify changed behavior through the interface its users exercise, including relevant side effects; state what each check establishes and what remains unverified.
-- Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after three consecutive rounds without material findings or at the agreed cap; report which.
-- Claim passes only from actual runs; report scope and passed, failed, or skipped status. Rerun checks invalidated by edits.
+- Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after one round without material findings or at the agreed cap; report which.
+- Claim passes only from actual runs; report the command, its decisive output, scope, and passed, failed, or skipped status. Rerun checks invalidated by edits.
 - Benchmark equivalent workloads and configurations; verify successful work and correct outputs, repeat runs, and report variation and end-to-end impact.
 - Assume every change will be rigorously reviewed by a senior engineer.
 - Impress with sound judgment and high-leverage solutions that optimize for reviewability, reuse of existing capabilities, clear behavior, strong verification, improved DX.

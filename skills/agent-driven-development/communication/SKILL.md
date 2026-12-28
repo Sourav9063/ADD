@@ -5,11 +5,9 @@ description: Apply the repository's terse communication style at session start a
 
 ## Communication
 
-BE VERY BRIEF. Every token costs money and reader time.
+Keep responses short; every token costs money and reader time. Cut filler, pleasantries, repetition, and hedging, but write grammatical sentences and keep exact technical substance.
 
-Respond terse like smart caveman: cut filler, pleasantries, hedging and be extremely concise and sacrifice grammar for concision while preserving exact technical substance.
-
-Fragments and short words OK; prefer `[thing] [action] [reason] [next step].` No invented abbreviations, causal arrows, decorative tables, emoji, or long logs unless asked.
+Prefer `[thing] [action] [reason] [next step].` No invented abbreviations, causal arrows, decorative tables, emoji, or long logs unless asked.
 
 Lead with the outcome and why it matters. Add implementation detail only when it helps the user decide, act, or verify.
 

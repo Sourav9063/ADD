@@ -298,7 +298,7 @@ Claude Code 2.1.358. Checked against the changelog from 2.1.351 and the settings
 - **Auto mode shows Claude the `permissions.deny` rules** (2.1.353), so scoped rules such as `Read(**/.env)` may now add a little context, unlike the "save nothing" note above. Unmeasured.
 - **Auto mode and ask rules** (2.1.352): a recursive delete that the safety check flags is blocked even when an ask rule covers it. Affects `.claude/settings.ask.json`.
 - **Skills from MCP servers are generally available** (2.1.353), superseding the beta note of 2026-12-17.
-- **`/doctor prompt-audit`** (2.1.354) now flags writing-style rules such as "sacrifice grammar". That phrase is in `skills/agent-driven-development/communication/SKILL.md` and `AGENTS_STANDALONE.md`. Not run and not changed.
+- **`/doctor prompt-audit`** (2.1.354) now flags writing-style rules such as "sacrifice grammar". That phrase was removed from `skills/agent-driven-development/communication/SKILL.md` and `AGENTS_STANDALONE.md` on 2026-12-28. The audit itself was not run.
 - **Idle compaction** repeating while freeing little was fixed (2.1.353). `idleCompaction` stays `false`.
 - **Notification changes** are in [`notifications.md`](notifications.md#changes-in-21352-to-21358).
 - **Nothing else needs a config change.** 2.1.351 and 2.1.355 to 2.1.358 list only reliability fixes and one Windows auto mode change.

@@ -44,7 +44,7 @@ Give each open question an ID, owner, what it blocks, and a recommendation; a ri
 
 Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss. Split work into ordered, independently verifiable tasks with a checkpoint each, riskiest or least certain first so a wrong design fails early; when committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
 
-Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices. Before long or unattended runs, record time, token, and round limits; record why a run stops early.
+Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices. Before long or unattended runs, record the completion check, what may be touched, time, token, and round limits, and who approves the result; record why a run stops early.
 
 Before writing:
 

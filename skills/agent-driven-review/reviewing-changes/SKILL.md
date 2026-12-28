@@ -12,9 +12,9 @@ Resolve the review target before reading any diff. Ask when it is ambiguous.
 | --- | --- |
 | Uncommitted work | `git diff` and `git diff --staged` |
 | Commit range | `git diff <from> <to>` |
-| Branch against a base | `git diff <base> HEAD` |
+| Branch or PR against a base | `git diff <base>...HEAD` |
 
-Default to the direct two-ref form. Use merge-base form (`<base>...HEAD`) only when the review must exclude changes the base gained after the branch diverged; say which form you used and why.
+Use merge-base form for branches and pull requests, so changes the base gained later do not appear as reversals. Use direct two-ref form to compare two exact states. Say which form you used.
 
 ## Workflow
 
@@ -59,6 +59,8 @@ Default to the direct two-ref form. Use merge-base form (`<base>...HEAD`) only w
 - Lead with a one-line verdict (ready, needs fixes, or blocked) and whether the review was independent (fresh context) or a self-review; a self-review never satisfies a required independent review. Then list findings, ordered by severity.
 - Each finding needs severity, file:line, concrete failure mode, a reproducing input, execution path, or focused check, and fix direction. Distinguish observed failures from reasoned risks and mark checks not run.
 - Report style issues only when they create behavior or maintenance risk.
+- Report gaps that affect correctness, security, requirements, or maintenance. Omit findings whose fix only guards a case that cannot occur.
+- List bugs that predate the change separately; they do not affect the verdict unless the change makes them worse.
 - If no issues, say no blocking findings and state verification coverage/residual risk.
 - Mention uncertain assumptions separately, not as facts.
 
