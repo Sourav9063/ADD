@@ -67,6 +67,8 @@ for target in .claude/skills .agents/skills; do
 done
 ```
 
+Agents do not always load installed skills on their own. If you skipped step 1, copy [`AGENTS_SKILL.md`](AGENTS_SKILL.md) into the project's root `AGENTS.md` or `CLAUDE.md` to tell them when to load each one. If you used step 1, paste it above the `## Spec-Driven Development` heading, because re-running step 1 replaces everything from that heading down.
+
 ### 3. Install the review skills
 
 Diagnosis and review playbooks: reproduce before fixing, and review a branch, PR, or working tree with concrete findings.

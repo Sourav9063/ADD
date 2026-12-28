@@ -72,6 +72,7 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 ### Restraint
 
 - Follow YAGNI: add no speculative feature, abstraction, configuration, or docs that merely paraphrase code.
+- Add a guard, fallback, or validation only for a failure you can trace to a real source here. Do not defend required configuration or trusted internal values. Offer unlikely cases instead of building them.
 - Choose the simplest thing that works, on boring technology.
 - Delete code your change makes dead, along with debug output, commented-out code, and scratch scaffolding.
 - Optimize only measured bottlenecks, but treat unbounded and N+1 work as a defect: paginate queries, cap fan-out and retries, and keep queries out of per-row loops.

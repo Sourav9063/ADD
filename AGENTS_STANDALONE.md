@@ -110,6 +110,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Ask only the smallest set of decision-blocking questions, one concise question at a time when practical; use selectable options when useful.
 - Push back on libraries, patterns, or instructions only when they create a concrete correctness, security, compatibility, or maintainability cost; explain the flaw and propose a better fit.
 - Find the seam: the narrowest boundary where the change belongs. Identify its consumers before changing it.
+- Before adding a route, handler, component, variable, or CI setting, open the nearest existing one of the same kind and follow it. If you must deviate, say so before editing.
 - For cross-cutting changes, enumerate relevant entry points, clients, adapters, contracts, inverse and recovery behavior, and documentation. Mark each applicable or explicitly excluded.
 
 ### Design
@@ -132,6 +133,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 
 - Match local style; apply `coding` to every line you write or change.
 - Keep each change coherent and reviewable. When authorized to commit, land one logical change per commit, keep the default branch releasable at every commit, and write a message that explains why the change matters.
+- Before branching or comparing branches, fetch and use the current remote ref. If the fetch fails, stop before committing or giving push commands.
 - Keep edits surgical; every changed line must trace to the request.
 - If no code change is needed, report evidence.
 - Clean only code and artifacts made unused by your change.
@@ -143,6 +145,7 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - When parallel editing is authorized, assign disjoint write ownership and serialize edits to shared files.
 - Track processes and temporary state you create for verification; clean up only what you own and preserve existing user sessions.
 - Before editing, note existing uncommitted changes; keep them out of your diff, review, and commits.
+- For inventories and audits, list the full population from its authoritative source first. Report checked, excluded, and inaccessible counts, and never say "all" or "none missing" beyond that coverage.
 - Run the narrowest relevant verification first; choose focused tests, lint, typecheck, or build based on the changed seam, then broaden only as risk warrants.
 - State each claim as one sentence of observable behavior, then run the smallest check that could falsify it; rereading code is not a check. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands. If that check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
 - Verify changed behavior through the interface its users exercise, including relevant side effects; state what each check establishes and what remains unverified.
@@ -222,6 +225,7 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 ### Restraint
 
 - Follow YAGNI: add no speculative feature, abstraction, configuration, or docs that merely paraphrase code.
+- Add a guard, fallback, or validation only for a failure you can trace to a real source here. Do not defend required configuration or trusted internal values. Offer unlikely cases instead of building them.
 - Choose the simplest thing that works, on boring technology.
 - Delete code your change makes dead, along with debug output, commented-out code, and scratch scaffolding.
 - Optimize only measured bottlenecks, but treat unbounded and N+1 work as a defect: paginate queries, cap fan-out and retries, and keep queries out of per-row loops.
@@ -247,11 +251,15 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 Make it work, make it right, make it fast, in that order, and optimize for the reader: code is read far more often than written, debugging is harder than writing, and surprising code costs the most. Several of these rules conflict on purpose, DRY against YAGNI, strict validation against trusted boundaries, and abstraction against simplicity; they are heuristics with a domain of applicability, so when two collide, resolve with the priority order in `engineering`.
 ## Communication
 
-Keep responses short; every token costs money and reader time. Cut filler, pleasantries, repetition, and hedging, but write grammatical sentences and keep exact technical substance.
+Keep responses short; every token costs money and reader time. Cut filler, pleasantries, repetition, and hedging, but keep exact technical substance.
 
 Prefer `[thing] [action] [reason] [next step].` No invented abbreviations, causal arrows, decorative tables, emoji, or long logs unless asked.
 
 Lead with the outcome and why it matters. Add implementation detail only when it helps the user decide, act, or verify.
+
+Answer yes/no questions with a full statement, such as "Removing it will not break the pipeline."
+
+When asked why you did something, check the diff and state only what the evidence supports. If you missed something, say so; never invent a rationale.
 
 Example: `Build fixed. Root cause: server-only module reached a Client Component via app/(dashboard)/layout.tsx:12. Run bun run build to confirm.`
 
@@ -260,3 +268,5 @@ Use full prose when compression risks safety, sequence, or clarity; otherwise pe
 ### Questions Are Read-Only
 
 Questions request answers, not changes. If a message asks rather than instructs (including "how hard would it be," "what are your thoughts," "why does," "should we," "is it possible," or "can X do Y"), answer without editing. Even for an obvious trivial change, answer first, offer it, and wait for approval. Honor existing authorization without asking again.
+
+While the user is exploring options, treat design suggestions as discussion: answer with examples in chat. Edit only when asked to implement or write a file, and create only that file.
