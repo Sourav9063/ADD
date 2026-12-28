@@ -1,6 +1,6 @@
 ---
 name: reviewing-changes
-description: Review a change set for security, correctness, architecture fit, maintainability, and verification risks. Use when explicitly asked to review a branch, merge or pull request, commit range, or uncommitted working tree. Ask for the review target when it is ambiguous.
+description: Review a branch, merge or pull request, commit range, or uncommitted working tree for security, correctness, architecture fit, maintainability, and verification risks. Use when explicitly asked for a review. Ask for the target when it is ambiguous.
 disable-model-invocation: true
 ---
 
@@ -14,55 +14,34 @@ Resolve the review target before reading any diff. Ask when it is ambiguous.
 | Commit range | `git diff <from> <to>` |
 | Branch or PR against a base | `git diff <base>...HEAD` |
 
-Use merge-base form for branches and pull requests, so changes the base gained later do not appear as reversals. Use direct two-ref form to compare two exact states. Say which form you used.
+Merge-base form (`...`) keeps changes the base gained later from appearing as reversals; direct two-ref form compares two exact states. Say which you used.
 
 ## Workflow
 
-1. Inspect minimal context:
-   - `git status --short`
-   - `git branch --show-current`
-   - `git diff --stat <target>`
-   - `git diff --name-only <target>`
+1. Run `git status --short`, `git branch --show-current`, `git diff --stat <target>`, and `git diff --name-only <target>`.
+2. Read the diff first. Open other files, or `git show <ref>:path`, only to confirm a risk or clarify old behavior, contracts, or ownership.
+3. Work through the risks below, highest impact first.
+4. Before concluding, list what could be wrong and the check or screenshot that would show each. If nothing turns up, look once more from another angle.
+5. Verify narrowly: lint unless docs-only or the user says skip; build/typecheck when runtime or typed surface changed; focused tests for risky logic.
 
-2. Read the diff first. Open only files/hunks needed to confirm risk. Use `git show <ref>:path`, nearby files, or docs only when old behavior, shared contracts, or ownership are unclear.
+## Risks
 
-3. Prioritize risky areas:
-   - Auth, permissions, sessions, cookies, env, config, redirects, secret handling.
-   - API boundaries, validation, persistence, SQL, transactions, DB writes.
-   - Cache invalidation, navigation/routing, error handling, logging, shared state.
-   - Data shapes, null handling, URL params, pagination, filters.
-   - File/network access, uploads/downloads, external calls, dependencies.
-   - Tooling, docs, migrations, generated output that can break commands or mislead.
-
-4. Before concluding, list what could be wrong and name the check or screenshot that would show each. If nothing turns up, look once more from another angle.
-
-5. Verify narrowly:
-   - Run lint/check command unless docs-only or user says skip.
-   - Run build/typecheck command when runtime or typed surface changed.
-   - Run focused tests for changed risky logic.
-
-## Review Checklist
-
-- Security: auth bypass, permission regression, IDOR, CSRF/XSS/SSRF, secret leakage, unsafe redirects, insecure cookies/sessions, injection risk, path traversal, unsafe file upload/download.
-- Correctness: wrong data shape, unchecked null/undefined, stale cache, broken pagination/filter/search params, contract mismatch, hidden runtime assumptions, race conditions, non-idempotent retries.
-- Architecture: separation of concerns, logic in appropriate layer, clear module ownership, contained side effects, respected public contracts, shallow modules that push internals onto callers, one concept implemented on both sides of a boundary with no shared seam.
-- Maintainability: duplication that can drift, unexplained magic values, speculative abstraction, dead code, unclear naming, inconsistent local patterns, needless public API expansion.
-- Data safety: missing transaction/rollback safety, unsafe migration/backfill, backward-incompatible schema or API change, data loss/corruption risk.
-- Reliability: resource leaks, unbounded work, timeout/retry mistakes, missing cancellation/cleanup, noisy or sensitive logs.
-- Type quality: unsafe types/casts, ignored async failures, swallowed exceptions, missing validation or narrowing for external input.
-- Dependencies: vulnerable package, unexpected license/runtime requirement, supply-chain risk, generated lockfile/tooling drift.
-- Tests/CI: missing focused coverage for risky logic, lint/build/type failures, docs/tooling that mislead users or break commands.
+- **Security:** auth or permission bypass, IDOR, CSRF/XSS/SSRF, injection, path traversal, secret leakage, unsafe redirects, cookies/sessions, or file handling.
+- **Data:** missing transaction or rollback, unsafe migration/backfill, incompatible schema or API change, loss or corruption.
+- **Correctness:** wrong shape, null handling, stale cache, broken routing/pagination/filter/URL params, contract mismatch, hidden runtime assumptions, races, non-idempotent retries.
+- **Reliability:** leaks, unbounded work, timeout/retry mistakes, missing cancellation, ignored async failures, swallowed exceptions, noisy or sensitive logs.
+- **Design:** judge against `engineering` and `coding`, especially logic in the wrong layer, unclear ownership, uncontained side effects, unsafe types, shallow modules, one concept on both sides of a boundary with no shared seam, duplication that can drift, speculative abstraction, dead code, needless public API.
+- **Dependencies and tooling:** vulnerable packages, license/runtime/supply-chain risk, lockfile drift, docs, config, or generated output that misleads or breaks commands.
+- **Tests:** missing focused coverage for risky logic.
 
 ## Finding Rules
 
-- Judge repository standards and the originating specification as separate axes. Code can satisfy local conventions and still miss the requested behavior; report each gap under its own axis.
-- Lead with a one-line verdict (ready, needs fixes, or blocked) and whether the review was independent (fresh context) or a self-review; a self-review never satisfies a required independent review. Then list findings, ordered by severity.
+- Judge repository standards and the originating specification separately: code can satisfy conventions and still miss the requested behavior.
+- State whether the review was independent (fresh context) or a self-review; a self-review never satisfies a required independent review.
 - Each finding needs severity, file:line, concrete failure mode, a reproducing input, execution path, or focused check, and fix direction. Distinguish observed failures from reasoned risks and mark checks not run.
-- Report style issues only when they create behavior or maintenance risk.
-- Report gaps that affect correctness, security, requirements, or maintenance. Omit findings whose fix only guards a case that cannot occur.
+- Report only gaps that affect correctness, security, requirements, or maintenance. Omit style without such risk and fixes that only guard a case that cannot occur.
 - List bugs that predate the change separately; they do not affect the verdict unless the change makes them worse.
-- If no issues, say no blocking findings and state verification coverage/residual risk.
-- Mention uncertain assumptions separately, not as facts.
+- With no findings, say so and state verification coverage. Keep uncertain assumptions separate from facts.
 
 Severity:
 - Blocking: build/lint/CI break, security issue, data loss, auth bypass, major runtime failure.
@@ -75,7 +54,7 @@ Severity:
 ```md
 **Verdict:** ready | needs fixes | blocked - independent | self-review
 
-**Findings**
+**Findings** (by severity)
 
 - **Blocking:** path:line - concise problem.
   Impact: concrete failure mode.
@@ -84,8 +63,7 @@ Severity:
 
 **Verification**
 
-- Lint/check: pass/fail/blocked/skipped with reason
-- Build/typecheck: pass/fail/blocked/skipped with reason
+- Lint, build/typecheck, tests: pass/fail/blocked/skipped with reason
 
 **Notes**
 
@@ -93,4 +71,4 @@ Severity:
 - Residual risks/assumptions
 ```
 
-Keep answer concise. No praise. No generic checklist dump.
+Keep it concise. No praise. No checklist dump.

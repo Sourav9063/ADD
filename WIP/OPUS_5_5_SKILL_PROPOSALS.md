@@ -2,7 +2,7 @@
 
 > Maintenance (2026-11-08): the [ASTRA plan](../agents/plans/ASTRA_IMPROVEMENT.md) updates this draft's live targets for scoped learning, repeated-correction diagnosis, enforcement evidence, behavioral verification, incremental tests, and guidance evaluation. Rebase future proposals on the canonical skills; this draft does not override those changes.
 
-> Maintenance (2026-12-28): the user approved edits based on the Claude Code best practices and Opus 5.6 prompting pages. Proposal 1's main change is now live in `engineering`; its optional cuts stay rejected by repository memory. `communication`, `project-memory`, `spec-driven-development`, and `reviewing-changes` also changed. Rebase the other proposals on the live skills.
+> Maintenance (2026-12-28): the user approved edits based on the Claude Code best practices and Opus 5.6 prompting pages. Proposal 1's main change is now live in `engineering`; its optional cuts stay rejected by repository memory. `communication`, `project-memory`, `spec-driven-development`, and `reviewing-changes` also changed. Rebase the other proposals on the live skills. Later that day all target skills were [compacted](../agents/knowledge/agent-guidance-rationale.md#compaction-2026-12-28), so quoted wording below may no longer match.
 
 # Opus 5.5 Skill Proposals
 
@@ -20,7 +20,7 @@ Each entry: target, proposed text, the article claim behind it, and the failure 
 
 ### 1. Drop reasoning nudges
 
-- Target: `skills/agent-driven-development/engineering/SKILL.md`, Before Coding; mirror in `AGENTS_STANDALONE.md`.
+- Target: `skills/agent-driven-development/engineering/SKILL.md`, Before Coding.
 - Change: `Inspect relevant code and think before coding.` → `Inspect relevant code before coding.`
 - Optional: cut the Execution lines "Assume every change will be rigorously reviewed by a senior engineer." and "Impress with sound judgment…". This is my suggestion, not the article's; the lines state a goal without saying what to do.
 - Claim: Opus 5.5 always thinks before replying and chooses how much. Removing a "think carefully" line made replies start sooner with no clear quality drop.
@@ -36,7 +36,7 @@ Each entry: target, proposed text, the article claim behind it, and the failure 
 
 ### 3. Name the stops
 
-- Target: `engineering`, Execution; mirror in `AGENTS_STANDALONE.md`.
+- Target: `engineering`, Execution.
 - Text:
   > Keep going through steps that do not need the user. Put status notes in the same message as the next action; do not end a turn by naming the next step, offering to continue, or listing choices that do not block the work. Stop only when you cannot continue without the user, or before deleting data, force-pushing, or changing anything outside the repository.
 - Claim: on long tasks Opus 5.5 sometimes stops early to report: a summary naming the next step, an offer to continue, or choices that don't block the work. It follows instructions that name these stops.
@@ -45,21 +45,21 @@ Each entry: target, proposed text, the article claim behind it, and the failure 
 
 ### 4. Shape of the end-of-run summary
 
-- Target: `skills/agent-driven-development/communication/SKILL.md`; mirror in `AGENTS_STANDALONE.md`.
+- Target: `skills/agent-driven-development/communication/SKILL.md`.
 - Text: `After multi-step work, lead with anything blocked on the user, then what changed, then what was found.`
 - Claim: read what Claude needs from you first; example format "Blocked on me, Changed, Found."
 - Apply if: open decisions get buried in long summaries.
 
 ### 5. Mark what could not be confirmed
 
-- Target: `engineering`, Execution, the "Never claim a check passed" line; mirror in `AGENTS_STANDALONE.md`.
+- Target: `engineering`, Execution, the "Never claim a check passed" line.
 - Text: append `, and mark anything you could not confirm, saying where you looked.`
 - Claim: asking for "I couldn't find this" makes gaps easy to spot.
 - Apply if: research or analysis presents unverified claims as fact.
 
 ### 6. Subagent fan-out with evidence checks
 
-- Target: `skills/agent-driven-development/spec-driven-development/SKILL.md`, Plans, after the independent-review paragraph; mirror in `AGENTS_STANDALONE.md`.
+- Target: `skills/agent-driven-development/spec-driven-development/SKILL.md`, Plans, after the independent-review paragraph.
 - Text:
   > For audits, migrations, or reviews across a large codebase, give each independent slice its own subagent, check each report's evidence before accepting it, and consolidate the results into one table in the plan.
 - Claim: testers had Opus 5.5 coordinate parallel subagents on long audits and migrations.
@@ -91,6 +91,6 @@ These are user-side tips or settings, not agent rules: fast mode, what to do whe
 
 ## If Applied
 
-- Mirror `agent-driven-development/*` edits byte-for-byte into `AGENTS_STANDALONE.md`.
+- Edit only the skills; the workflow regenerates `AGENTS_STANDALONE.md` from them.
 - The maintainer syncs `.agents/skills/` and `.claude/skills/`.
 - Have a fresh agent try each change on realistic tasks before keeping it, as `writing-agent-guidance` asks.

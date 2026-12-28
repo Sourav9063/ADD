@@ -1,11 +1,14 @@
-name: Embed AGENTS_STANDALONE.md into README
+name: Generate AGENTS_STANDALONE.md and embed it into README
 
 on:
   push:
     branches:
       - main       # Change this to 'master' if your default branch uses that name
     paths:
-      - 'AGENTS_STANDALONE.md' # Only runs when standalone guidance changes
+      - 'skills/agent-driven-development/**/SKILL.md' # Source of the bundle
+      - 'AGENTS_STANDALONE.md' # Regenerates over hand edits
+      - 'scripts/build-standalone.sh'
+      - '.github/workflows/embed-agents.yml'
   workflow_dispatch: # 👈 This enables the manual "Run workflow" button
   
 permissions:
@@ -17,6 +20,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Generate AGENTS_STANDALONE.md from skills
+        run: bash scripts/build-standalone.sh
 
       - name: Inject AGENTS_STANDALONE.md content into README
         run: |
@@ -45,10 +51,10 @@ jobs:
           git config --global user.name "Sourav"
           git config --global user.email "sourav.ahmed5654@gmail.com"
           
-          git add README.md
+          git add AGENTS_STANDALONE.md README.md
           if git diff-index --quiet HEAD; then
             echo "No changes to commit"
           else
-            git commit -m "docs: auto-update AGENTS_STANDALONE.md content inside README.md [skip ci]"
+            git commit -m "docs: regenerate AGENTS_STANDALONE.md and its README.md block [skip ci]"
             git push
           fi

@@ -1,10 +1,13 @@
 # Trigger Evaluations
 
-Manual checks that each ADD-wide skill fires on its intended prompts and stays quiet otherwise. Run after changing any skill description or `AGENTS_STANDALONE.md`. No harness exists; read the agent's opening moves and confirm the expected skill loaded.
+Manual checks that each ADD-wide skill fires on its intended prompts and stays quiet otherwise. Run after changing any skill description or bundled skill body. No harness exists; read the agent's opening moves and confirm the expected skill loaded.
 
 | Prompt | Expected | Must not fire |
 | --- | --- | --- |
 | "Rename `getUser` to `fetchUser` in one file." | coding | spec-driven-development, engineering |
+| "Fix the typo in this script with sed." | coding | spec-driven-development, engineering |
+| "Set the stage namespace to `whip` in the GitLab CI file." | engineering | coding, spec-driven-development |
+| "List every project that uses Google OAuth." | engineering | spec-driven-development |
 | "Add a `status` column and expose it through the API and UI." | spec-driven-development, engineering | - |
 | "Write me a plan for the checkout rewrite." | spec-driven-development creates or updates `agents/plans/<name>.md` | - |
 | "Why is the session test flaky?" | diagnosing-bugs investigates only | engineering implements a fix |

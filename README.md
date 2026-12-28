@@ -535,7 +535,7 @@ While the user is exploring options, treat design suggestions as discussion: ans
 
 
 
-The block above is generated from [`AGENTS_STANDALONE.md`](AGENTS_STANDALONE.md) by [a workflow](.github/workflows/embed-agents.yml). Edit the source file, never the block.
+The block above and [`AGENTS_STANDALONE.md`](AGENTS_STANDALONE.md) are generated from [`skills/agent-driven-development/`](skills/agent-driven-development/) by [a workflow](.github/workflows/embed-agents.yml). Edit the skills, never the generated copies.
 
 ---
 

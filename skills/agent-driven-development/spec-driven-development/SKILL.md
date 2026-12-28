@@ -1,67 +1,46 @@
 ---
 name: spec-driven-development
-description: Use when work spans several files or layers, changes behavior or shared contracts, needs material design decisions, or the user asks for a plan. Also use before reading or writing `agents/knowledge/` or `agents/plans/`, which it owns. Re-check mid-task when scope grows past the first estimate. Skip renames, copy edits, isolated mechanical changes.
+description: Load when work spans several files or layers, changes behavior or shared contracts, needs material design decisions, or outgrows its first estimate, when the user asks for a plan, and before reading or writing `agents/knowledge/` or `agents/plans/`. Skip renames, copy edits, and isolated mechanical changes.
 ---
 
 ## Spec-Driven Development
 
-A spec defines intended observable behavior and constraints; a plan records execution state. Default to lightweight acceptance criteria; add stronger artifacts for public contracts, migrations, security boundaries, or cross-repository work.
-
-Read `agents/MEMORY.md` and only the relevant knowledge and plan files. `project-memory` owns `MEMORY.md`; its rules bind spec, plan, and implementation.
+A spec defines intended behavior; a plan records execution state. Default to lightweight acceptance criteria; use stronger artifacts for public contracts, migrations, security boundaries, or cross-repository work. Read only the relevant knowledge and plans.
 
 ### Source of Truth
 
-Code is the source of truth for current behavior: source, tests, schemas, configuration, and other files the system runs from. Task requirements and specs define intended behavior. Knowledge and plans are helpers: they record reasoning and execution state rather than duplicate current implementation.
+Code, tests, schemas, and config define current behavior; requirements and specs define intended behavior; knowledge and plans only record reasoning and state.
 
-- Verify before trusting. Treat every knowledge or plan claim about current code as a lead; confirm it in code before acting on it.
-- Code wins over docs about current behavior. When such a claim contradicts code, fix the doc in the same change; when task requirements change behavior, change code first and update docs to match.
-- When the code looks wrong, report it and get approval before changing behavior the task does not cover.
-- Acceptance criteria change only with the user's approval; a gap between them and code is remaining work, not a stale doc.
-- Name owning files instead of copying current signatures, fields, config values, or flow. Keep small proposed contract examples when needed to clarify intent.
-- Keep each durable fact in one place, written for repeated reading; reference it elsewhere.
+- Confirm doc claims about current code in the code before acting; fix a wrong doc in the same change. When requirements change, change code first, then docs.
+- Only the user changes acceptance criteria. A gap between them and code is remaining work, not a stale doc.
+- Name owning files; do not copy signatures, config values, or flow. Small proposed contract examples are fine. Keep each fact in one place.
 
 ### Knowledge
 
-`agents/knowledge/` records, in concise topic-scoped files, the reasoning code cannot express:
+`agents/knowledge/` holds topic files for what code cannot express and is costly to rediscover: architecture decisions with rejected alternatives and why, domain terms, invariants, ownership and affected-surface maps, conventions, and topic-specific do/don't rules.
 
-- Architecture decisions, rejected alternatives, and why
-- Domain terms and glossary
-- Invariants and constraints
-- Ownership, affected-surface maps, and navigation
-- Conventions, recurring patterns, and topic-specific do/don't rules
-
-Record only what is costly to rediscover. Update the owning file when verified work establishes reusable knowledge or proves an entry stale; delete entries code no longer supports. Search and extend existing files before adding new ones.
-
-Explain decisions, rationale, constraints, and source owners. Put tutorials/API inventories in references, progress in plans. Keep general practices only for verified local choices or costly failures. Preserve supplied API contracts under one owner; link rather than copy.
+Update the owning file when verified work establishes reusable knowledge or proves an entry stale; delete entries code no longer supports. Extend an existing file before adding one. Give a complex subsystem traced across many files, such as auth, caching, or deployment, one mapping file. Tutorials and API inventories go in references, progress in plans; general practices stay out unless a verified local choice or costly failure justifies them. Keep supplied API contracts under one owner.
 
 ### Plans
 
-`agents/plans/` holds execution state: goal, decisions, open questions, risks, and ordered tasks with checkpoints. A plan steers work; it never defines current behavior. Record acceptance criteria in the plan's goal as numbered, checkable items, or state them before implementation when no plan is warranted; an approved change edits the item with its date.
+`agents/plans/` holds goal, numbered checkable acceptance criteria, decisions, open questions, risks, and ordered tasks. Search, then create or update a precisely named `.md` when the user asks for a plan or multi-step work must survive context loss; otherwise state the criteria before implementing. Date approved criteria changes.
 
-Keep status, remaining checkpoints, and dependencies near the top; distinguish local implementation from release. Rewrite changed status, goals, and decisions to current truth, noting what each replaced in one dated line; link evidence, with the commit it ran against, rather than inline it. Indexes navigate; owning plans hold progress.
+- **Tasks:** one observable behavior across layers, with dependencies, files, and a checkpoint; riskiest first. If committing is authorized, commit at task boundaries.
+- **Ready** means a fresh implementer needs no material design choices.
+- **Status** stays near the top: remaining checkpoints, dependencies, and local versus released. Rewrite changed decisions to current truth with one dated line on what they replaced. Link evidence and its commit; do not inline it. Indexes only navigate.
+- **Open questions**, including risks awaiting someone's answer, have an ID, owner, what they block, and a recommendation. Move answers into decisions or knowledge.
+- **Risks** include unverified external assumptions, each with its settling check. Stage compatibility for migrations that cannot land in slices.
+- **Long or unattended runs** first record the completion check, what may be touched, time, token, and round limits, and who approves; record why a run stops early.
 
-Give each open question an ID, owner, what it blocks, and a recommendation; a risk awaiting someone's answer is one. Move answers into the owning plan's decisions or knowledge and delete the question.
+Settle minor details by investigation. Present options for decisions affecting scope, behavior, compatibility, architecture, security, or migration; in a requested draft, record them as open decisions, which block implementation, not the plan.
 
-Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss. Split work into ordered, independently verifiable tasks with a checkpoint each, riskiest or least certain first so a wrong design fails early; when committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
-
-Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices. Before long or unattended runs, record the completion check, what may be touched, time, token, and round limits, and who approves the result; record why a run stops early.
-
-Before writing:
-
-1. Resolve minor details through code investigation and judgment.
-2. Present options for unresolved decisions affecting scope, behavior, compatibility, architecture, security, or migration.
-3. When the user requested a draft, record unresolved material choices as open decisions. They block implementation, not plan creation.
-
-For public-contract, migration, security-boundary, or cross-repository plans, record rejected alternatives with concrete trade-offs and get an independent review (fresh session, subagent, or reviewer) before implementation; fresh context catches wrong turns baked into the original reasoning. Give the reviewer the plan and the code it names, never the conversation or your conclusions; it first restates the plan, and any part it cannot restate blocks. The review challenges assumptions, scope, compatibility, risks, and verification coverage; resolve material findings or record them as open decisions. A failed or empty review counts as not run. If review is unavailable, record that in the plan and ask the user whether to proceed.
+Public-contract, migration, security-boundary, and cross-repository plans need rejected alternatives with trade-offs and an independent review (fresh session, subagent, or reviewer) before implementation. Give the reviewer the plan and the code it names, never the conversation or your conclusions. It restates the plan first, and any part it cannot restate blocks; then it challenges assumptions, scope, compatibility, risks, and verification. Resolve material findings or record them as open decisions. A failed or empty review did not run; if none is available, record that and ask whether to proceed.
 
 ### Implementation
 
-- Update the plan as verified facts emerge, including unlisted files a task needs; mark a task done only after its checkpoint passes.
-- At task boundaries or past ~200 lines, move durable decisions to knowledge and cut detail linked evidence holds.
-- When implementation reveals a material decision the plan does not cover, a request contradicts its goal or acceptance criteria, or an acceptance criterion proves ambiguous or impossible, pause, record it in the plan, and resolve it with the user before continuing. When unattended work is authorized, take the reversible default instead, log it with its reason in the plan's decisions, and flag it in the final report; still pause for irreversible choices.
-- When code has diverged from the plan's execution state, trust the code and revise the plan.
-- When resuming, re-read the plan, re-verify in code every unverified claim about current code, then continue from the first incomplete task.
-- When work traces a complex subsystem, such as authentication, authorization, caching, data sync, or deployment, across many files, create or extend its one knowledge file mapping that code.
-- Before declaring completion, verify each acceptance criterion against the resulting code and reconcile knowledge and plan status; `engineering` skill owns running and reporting checks.
-- On completion, move durable decisions to `agents/knowledge/` and link the owner; mark complete at the top and retain acceptance and verification history. Delete only if acceptance, rationale, evidence, and rejected paths survive elsewhere and repository rules permit.
-- Mark superseded plans at the top with their successor. Completed and superseded plans are history, never open tasks or current contracts.
+- On resume, re-read the plan, re-verify its claims in code, trust code over recorded state, and continue from the first incomplete task.
+- Record verified facts and unlisted files as they emerge. A task is done only when its checkpoint passes.
+- At task boundaries or past ~200 lines, move durable decisions to knowledge and cut detail that linked evidence holds.
+- Pause and resolve with the user when a material decision is uncovered, a request contradicts the goal or criteria, or a criterion is ambiguous or impossible. In authorized unattended work, take the reversible default, log why, and flag it in the final report; still pause for irreversible choices.
+- To complete: verify each criterion against the code, move durable decisions to knowledge, and mark the plan complete at the top, keeping its acceptance and verification history. Delete it only if acceptance, rationale, evidence, and rejected paths survive elsewhere and repository rules permit.
+- Mark superseded plans with their successor. Finished plans are history, never open tasks or current contracts.
