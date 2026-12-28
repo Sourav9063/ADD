@@ -1,20 +1,10 @@
-## Load Skills First
+## Skills
 
-Project memory, binding for every task: @agents/MEMORY.md
+Read @agents/MEMORY.md first. Load these skills before acting, even for small tasks; seeing a skill listed is not loading it.
 
-Skills hold this project's working rules. Seeing a skill's name or description is not loading it. Before the first action a row covers, load every skill in that row, even when the task looks small:
-
-| Before you | Load |
-| --- | --- |
-| Send the first reply of a session | `communication`, `project-memory` |
-| Write or edit code, tests, or scripts, by any tool including shell commands | `coding`, `engineering` |
-| Change CI, deployment, configuration, schemas, or dependencies | `engineering` |
-| Run an audit or inventory, or create, compare, or merge branches | `engineering` |
-| Plan, work across several files, or touch `agents/plans/` or `agents/knowledge/` | `spec-driven-development` |
-| Investigate an error, failure, or slowdown | `diagnosing-bugs` |
-
-- Load a skill with the skill tool. If there is none, read its `SKILL.md` in `.claude/skills/` or `.agents/skills/`.
-- If `agents/MEMORY.md` is not already in context, read it before acting.
-- When the work changes type mid-session, such as a question turning into an edit, load the new row's skills before continuing.
-- Load each skill once per session; load it again only if compaction dropped it.
-- If a listed skill is not installed, say so once and continue.
+- Session start: `communication`
+- User correction or preference: `project-memory`
+- Code, test, or script edits, including through the shell: `coding`, `engineering`
+- CI, config, schema, dependency, branch, or audit work: `engineering`
+- Plans, multi-file work, `agents/plans/`, `agents/knowledge/`: `spec-driven-development`
+- Errors, failures, slowness: `diagnosing-bugs`
