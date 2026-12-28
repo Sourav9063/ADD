@@ -47,6 +47,11 @@ The user's Pathao transcripts and project memories showed corrections the core s
 
 Rejected: a script that checks plan and memory size, and a script that syncs skills into projects.
 
+## Settled Rule Conflicts (2026-12-28)
+
+- **Doc drift:** agents update docs their own change makes outdated, but only mention drift that was already there. This keeps `spec-driven-development` consistent with `engineering`. Trade-off: old entries stay wrong until the user approves a fix.
+- **Preferences stated in a question:** agents answer, offer the memory entry, and wait, because questions are read-only. Direct corrections are still recorded right away.
+
 ## Avoided Duplication
 
 - Add no further generic planning, testing, or verification rules without repeated failures or a confirmed cross-tool gap.

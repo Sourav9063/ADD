@@ -18,6 +18,7 @@
 - `project-memory` is the project's reinforcement loop: `MEMORY.md` extends `AGENTS.md` with rules learned from corrections, and a repeated correction is recorded that session as a memory failure. It runs beside `spec-driven-development`, which owns knowledge and plans.
 - Do not use em dashes anywhere in repository prose. Use a colon for labels or introduced explanations, a spaced hyphen (` - `) for a true aside, and `-` for an empty table cell.
 - In command documentation, show directly runnable commands before shell aliases and make aliases explicitly optional.
+- Write each skill rule in simple sentences a reader understands the first time, and do not make agents reread or redo what is already in context.
 - Do not add scripts to core ADD skills or require one to use them; people become suspicious of skills that run code. Maintainer tooling stays in this repository.
 - Keep skill descriptions as plain single-line YAML; rewrite internal colons instead of using folded scalars.
 - Never delete `WIP/` drafts unless asked; when the file a draft targets changes, update the draft in the same change.
