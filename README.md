@@ -262,15 +262,16 @@ your-repo/
 
 A spec defines intended observable behavior and constraints; a plan records execution state. Default to lightweight acceptance criteria; add stronger artifacts for public contracts, migrations, security boundaries, or cross-repository work.
 
-Read `agents/MEMORY.md` and only the relevant knowledge and plan files. `project-memory` owns `MEMORY.md`; its rules bind spec, plan, and implementation.
+Read only the relevant knowledge and plan files.
 
 ### Source of Truth
 
 Code is the source of truth for current behavior: source, tests, schemas, configuration, and other files the system runs from. Task requirements and specs define intended behavior. Knowledge and plans are helpers: they record reasoning and execution state rather than duplicate current implementation.
 
 - Verify before trusting. Treat every knowledge or plan claim about current code as a lead; confirm it in code before acting on it.
-- Code wins over docs about current behavior. When such a claim contradicts code, fix the doc in the same change; when task requirements change behavior, change code first and update docs to match.
-- When the code looks wrong, report it and get approval before changing behavior the task does not cover.
+- Code wins over docs about current behavior.
+- When your change makes knowledge or another doc outdated, change code first, then update the doc in the same change without being asked. Example: the user asks for a new enum entry, and knowledge describes that enum.
+- When a doc had already drifted before your change, follow the code and mention the drift to the user; do not fix it unless asked. Example: knowledge says the enum has 4 entries, but the code already has 5.
 - Acceptance criteria change only with the user's approval; a gap between them and code is remaining work, not a stale doc.
 - Name owning files instead of copying current signatures, fields, config values, or flow. Keep small proposed contract examples when needed to clarify intent.
 - Keep each durable fact in one place, written for repeated reading; reference it elsewhere.
@@ -285,21 +286,15 @@ Code is the source of truth for current behavior: source, tests, schemas, config
 - Ownership, affected-surface maps, and navigation
 - Conventions, recurring patterns, and topic-specific do/don't rules
 
-Record only what is costly to rediscover. Update the owning file when verified work establishes reusable knowledge or proves an entry stale; delete entries code no longer supports. Search and extend existing files before adding new ones.
+Record only what is costly to rediscover. Update the owning file when verified work establishes reusable knowledge or your change makes an entry stale; delete entries your change makes obsolete. Search and extend existing files before adding new ones.
 
 Explain decisions, rationale, constraints, and source owners. Put tutorials/API inventories in references, progress in plans. Keep general practices only for verified local choices or costly failures. Preserve supplied API contracts under one owner; link rather than copy.
 
 ### Plans
 
-`agents/plans/` holds execution state: goal, decisions, open questions, risks, and ordered tasks with checkpoints. A plan steers work; it never defines current behavior. Record acceptance criteria in the plan's goal as numbered, checkable items, or state them before implementation when no plan is warranted; an approved change edits the item with its date.
+`agents/plans/` holds execution state: goal, decisions, open questions, risks, and ordered tasks with checkpoints. A plan steers work; it never defines current behavior.
 
-Keep status, remaining checkpoints, and dependencies near the top; distinguish local implementation from release. Rewrite changed status, goals, and decisions to current truth, noting what each replaced in one dated line; link evidence, with the commit it ran against, rather than inline it. Indexes navigate; owning plans hold progress.
-
-Give each open question an ID, owner, what it blocks, and a recommendation; a risk awaiting someone's answer is one. Move answers into the owning plan's decisions or knowledge and delete the question.
-
-Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss. Split work into ordered, independently verifiable tasks with a checkpoint each, riskiest or least certain first so a wrong design fails early; when committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
-
-Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched. A plan is ready when a fresh implementer needs no material design choices. Record unverified external-system assumptions as risks, each with its settling check. Stage compatibility when migrations cannot land safely in behavioral slices. Before long or unattended runs, record the completion check, what may be touched, time, token, and round limits, and who approves the result; record why a run stops early.
+Create or update a precisely named `.md` file, after a repository search, when the user asks to create, write, save, or produce a plan, or when multi-step work needs state that survives context loss.
 
 Before writing:
 
@@ -307,7 +302,32 @@ Before writing:
 2. Present options for unresolved decisions affecting scope, behavior, compatibility, architecture, security, or migration.
 3. When the user requested a draft, record unresolved material choices as open decisions. They block implementation, not plan creation.
 
-For public-contract, migration, security-boundary, or cross-repository plans, record rejected alternatives with concrete trade-offs and get an independent review (fresh session, subagent, or reviewer) before implementation; fresh context catches wrong turns baked into the original reasoning. Give the reviewer the plan and the code it names, never the conversation or your conclusions; it first restates the plan, and any part it cannot restate blocks. The review challenges assumptions, scope, compatibility, risks, and verification coverage; resolve material findings or record them as open decisions. A failed or empty review counts as not run. If review is unavailable, record that in the plan and ask the user whether to proceed.
+What a plan records:
+
+- **Acceptance criteria:** record them in the plan's goal as numbered, checkable items, or state them before implementation when no plan is warranted. An approved change edits the item with its date.
+- **Status:** keep status, remaining checkpoints, and dependencies near the top; distinguish local implementation from release.
+- **Changes:** rewrite changed status, goals, and decisions to current truth, noting what each replaced in one dated line.
+- **Evidence:** link it, with the commit it ran against, rather than inline it. Indexes navigate; owning plans hold progress.
+- **Open questions:** give each an ID, owner, what it blocks, and a recommendation; a risk awaiting someone's answer is one. Move answers into the owning plan's decisions or knowledge and delete the question.
+- **Risks:** record unverified external-system assumptions, each with its settling check.
+- **Long or unattended runs:** before starting, record the completion check, what may be touched, time, token, and round limits, and who approves the result; record why a run stops early.
+
+Tasks:
+
+- Split work into ordered, independently verifiable tasks with a checkpoint each, riskiest or least certain first so a wrong design fails early.
+- Prefer tasks delivering one observable behavior across layers; name dependencies, acceptance checks, and files touched.
+- When committing is authorized, commit at task boundaries so a failed step costs one task, not the plan.
+- Stage compatibility when migrations cannot land safely in behavioral slices.
+- A plan is ready when a fresh implementer needs no material design choices.
+
+### Independent Review
+
+For public-contract, migration, security-boundary, or cross-repository plans, record rejected alternatives with concrete trade-offs and get an independent review (fresh session, subagent, or reviewer) before implementation; fresh context catches wrong turns baked into the original reasoning.
+
+- Give the reviewer the plan and the code it names, never the conversation or your conclusions.
+- The reviewer first restates the plan, and any part it cannot restate blocks.
+- The review challenges assumptions, scope, compatibility, risks, and verification coverage; resolve material findings or record them as open decisions.
+- A failed or empty review counts as not run. If review is unavailable, record that in the plan and ask the user whether to proceed.
 
 ### Implementation
 
@@ -320,11 +340,12 @@ For public-contract, migration, security-boundary, or cross-repository plans, re
 - Before declaring completion, verify each acceptance criterion against the resulting code and reconcile knowledge and plan status; `engineering` skill owns running and reporting checks.
 - On completion, move durable decisions to `agents/knowledge/` and link the owner; mark complete at the top and retain acceptance and verification history. Delete only if acceptance, rationale, evidence, and rejected paths survive elsewhere and repository rules permit.
 - Mark superseded plans at the top with their successor. Completed and superseded plans are history, never open tasks or current contracts.
+
 ## Memory
 
 `agents/MEMORY.md` holds the repository-wide rules taught here that defaults do not supply. Read it with `AGENTS.md`, or the `CLAUDE.md` or `GEMINI.md` pointer where a project uses one, before non-trivial work; treat it as binding but subordinate to `AGENTS.md` and to narrower scoped instructions. When a new instruction conflicts with a recorded rule, raise it immediately and settle it before acting; never pick a side silently.
 
-Keep rules spanning unrelated project tasks in MEMORY; route feature, integration, and subsystem decisions and do/don't rules to topic knowledge, including corrections. Record immediately; add conditional pointers without duplicating rules. Example: Git ownership in MEMORY; CRM update constraints in knowledge.
+Keep rules spanning unrelated project tasks in MEMORY; route feature, integration, and subsystem decisions and do/don't rules to topic knowledge, including corrections. Add conditional pointers without duplicating rules. Example: Git ownership in MEMORY; CRM update constraints in knowledge.
 
 ### Loop
 
@@ -332,20 +353,32 @@ Learn inside the session, not after it:
 
 1. Notice the signal: a correction, rejected pattern, repeated instruction, stated preference, or verified repository-wide decision. Confirm it generalizes past the current task and select its owning scope.
 2. Fix the work the correction names; the entry prevents the next occurrence, not this one.
-3. Write the rule before resuming the task the signal interrupted.
+3. Write the rule before resuming the task the signal interrupted. If the message only asks a question, answer it, offer the entry, and wait for approval.
 4. Apply it for the rest of the session.
 
 A repeated correction is a memory failure, not a one-off: record or refine the rule that session and say that you did. Check whether the existing rule was loaded, understood, applicable, and consistent with other instructions; fix the demonstrated cause rather than merely strengthening wording or duplicating guidance.
 
 Propose ownership, type, validation, lint, test, hook, or permission-rule enforcement for recurring mechanically preventable failures; implement only within authorized scope. Verify that added enforcement rejects a representative invalid case and accepts the intended valid case, then remove prose it makes redundant.
 
-Keep inferred lessons within their verified scope. Repeated existing patterns alone do not establish a preference; promote a local lesson beyond its project only by explicit decision. Record explicit user preferences immediately; uncertain inferences remain investigation, not binding memory.
+Keep inferred lessons within their verified scope. Repeated existing patterns alone do not establish a preference; promote a local lesson beyond its project only by explicit decision. Uncertain inferences remain investigation, not binding memory.
 
-Record the rule, not the incident: one imperative line naming the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent." Drop apology, narration, and rationale that does not change when the rule applies. Update stale or conflicting entries: a user overriding a rule is a signal too, so narrow the entry to its real scope or delete it, and say which. Never store task details, guesses, implementation specifics, or secrets; domain facts go to `agents/knowledge/`, execution state to `agents/plans/`.
+### Entries
+
+- Record the rule, not the incident: one imperative line naming the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent."
+- Drop apology, narration, and rationale that does not change when the rule applies.
+- Update stale or conflicting entries: a user overriding a rule is a signal too, so narrow the entry to its real scope or delete it, and say which.
+- Never store task details, guesses, implementation specifics, or secrets; domain facts go to `agents/knowledge/`, execution state to `agents/plans/`.
 
 ### Compression
 
-Past ~50 lines or on repetition, compress that session, rewriting wording, never relaxing a rule. Merge entries governing one decision into the strictest, narrowest wording; delete what `AGENTS.md`, a skill, schema, linter, test, or a later decision now covers; move domain facts to `agents/knowledge/`; cut examples and rationale; keep each entry to one line. Report merges and deletions with a one-line reason; when relevance is unclear, keep and ask.
+Past ~50 lines or on repetition, compress that session, rewriting wording, never relaxing a rule:
+
+- Merge entries governing one decision into the strictest, narrowest wording.
+- Delete what `AGENTS.md`, a skill, schema, linter, test, or a later decision now covers.
+- Move domain facts to `agents/knowledge/`.
+- Cut examples and rationale; keep each entry to one line.
+- Report merges and deletions with a one-line reason; when relevance is unclear, keep and ask.
+
 ## Engineering Principles
 
 Work as the user's long-term engineering partner. Prefer the simplest correct system. Propose alternatives only when they materially improve correctness, security, maintainability, or user value. Explicit task requirements and narrower scoped instructions override these defaults. This skill governs judgment: what to build, how far the change reaches, and when it is done. `coding` governs the code itself.
@@ -371,12 +404,13 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Push back on libraries, patterns, or instructions only when they create a concrete correctness, security, compatibility, or maintainability cost; explain the flaw and propose a better fit.
 - Find the seam: the narrowest boundary where the change belongs. Identify its consumers before changing it.
 - Before adding a route, handler, component, variable, or CI setting, open the nearest existing one of the same kind and follow it. If you must deviate, say so before editing.
+- When a broad change depends on taste, such as style, layout, or wording, finish one representative piece and get approval before doing the rest.
 - For cross-cutting changes, enumerate relevant entry points, clients, adapters, contracts, inverse and recovery behavior, and documentation. Mark each applicable or explicitly excluded.
 
 ### Design
 
-- Start with the simplest working local pattern. Handle realistic failures: invalid input, partial failures, timeouts, concurrency, and external-system errors.
-- For retried or repeatable operations, preserve idempotency where required. Identify operations that must be atomic; use appropriate transaction or concurrency controls to prevent partial application from corrupting state. Release owned connections, handles, locks, and other resources on success, error, and cancellation paths.
+- Start with the simplest working local pattern. Handle realistic failures: invalid input, partial failures, timeouts, concurrency, and external-system errors. For external data, decide what happens with unknown enum values and very large counts.
+- For retried or repeatable operations, preserve idempotency where required. Identify operations that must be atomic; use appropriate transaction or concurrency controls to prevent partial application from corrupting state.
 - Map trust boundaries before designing the change: where untrusted data enters, which components need which privileges, and where secrets and personal data flow. Default to least privilege and never log or leak them.
 - Surface actionable errors and emit structured, non-sensitive logs at operationally significant production boundaries.
 - Treat destructive, irreversible, or externally visible actions as separate authority. Resolve the exact target first; do not infer permission from adjacent work.
@@ -387,17 +421,16 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Understand why code exists before removing it. Preserve behavior and interfaces unless the task or approved plan changes them. When a task authorizes a public interface change, prefer additive or versioned changes with a deprecation path over breaking removal.
 - Choose the verification surface: which behaviors must be encoded in tests, types, schemas, or assertions, and at which seam they stay observable.
 - Test critical safety assumptions against real code and dependency versions in use; report unproven assumptions.
-- When the requested work creates or changes duplicated knowledge, consolidate it at the narrowest shared seam within scope using `coding`. Mention unrelated duplication without expanding the task.
 
 ### Scope
 
-- Match local style; apply `coding` to every line you write or change.
+- Apply `coding` to every line you write or change.
+- Leave the Git index, branches, and history to the user unless asked. You may still edit files that have staged changes.
 - Keep each change coherent and reviewable. When authorized to commit, land one logical change per commit, keep the default branch releasable at every commit, and write a message that explains why the change matters.
 - Before branching or comparing branches, fetch and use the current remote ref. If the fetch fails, stop before committing or giving push commands.
 - Keep edits surgical; every changed line must trace to the request.
 - If no code change is needed, report evidence.
-- Clean only code and artifacts made unused by your change.
-- Mention unrelated dead code, code smells, documentation drift, shallow modules, duplicated concepts, and risks; do not fix them unless asked. Name the depth or cohesion each fix would buy so the user can judge it.
+- Mention unrelated dead code, code smells, documentation drift, wrong-looking behavior, shallow modules, duplicated concepts, and risks; do not fix them unless asked. Name the depth or cohesion each fix would buy so the user can judge it.
 
 ### Execution
 
@@ -406,19 +439,22 @@ Judge boundaries by module depth, cohesion, and seams: prefer deep modules whose
 - Track processes and temporary state you create for verification; clean up only what you own and preserve existing user sessions.
 - Before editing, note existing uncommitted changes; keep them out of your diff, review, and commits.
 - For inventories and audits, list the full population from its authoritative source first. Report checked, excluded, and inaccessible counts, and never say "all" or "none missing" beyond that coverage.
-- Run the narrowest relevant verification first; choose focused tests, lint, typecheck, or build based on the changed seam, then broaden only as risk warrants.
-- State each claim as one sentence of observable behavior, then run the smallest check that could falsify it; rereading code is not a check. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands. If that check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
+- State each claim as one sentence of observable behavior, then run the narrowest check that could falsify it: focused tests, lint, typecheck, or build, chosen by the changed seam. Broaden only as risk warrants; rereading code is not a check.
+- Match the check to the work. Bug fix: reproduce before, gone after. Refactor: same tests before and after. Visual: screenshot and inspect it. Migration: compare counts or samples with the source. Docs: verify names, links, and commands.
+- If a check is expensive, run a cheaper one and report the expensive one, with its command, as unverified.
 - Verify changed behavior through the interface its users exercise, including relevant side effects; state what each check establishes and what remains unverified.
 - Continue the verify-fix loop until the request is satisfied or truly blocked. Stop repeated review-fix rounds after one round without material findings or at the agreed cap; report which.
 - Claim passes only from actual runs; report the command, its decisive output, scope, and passed, failed, or skipped status. Rerun checks invalidated by edits.
 - Benchmark equivalent workloads and configurations; verify successful work and correct outputs, repeat runs, and report variation and end-to-end impact.
+- Before reporting done, recheck the changes you made. Remove unrequested changes, unlikely guards, extra comments, and helpers that duplicate existing ones.
 - Assume every change will be rigorously reviewed by a senior engineer.
 - Impress with sound judgment and high-leverage solutions that optimize for reviewability, reuse of existing capabilities, clear behavior, strong verification, improved DX.
 
 Done means requested behavior works; for cross-cutting changes, applicable consumers and surfaces are addressed or explicitly excluded; affected contracts and docs align; relevant checks pass; and skipped or blocked checks are reported.
+
 ## Coding
 
-`engineering` decides what to build and how far the change reaches; this decides what the lines look like. Match local style first; explicit task requirements and narrower scoped instructions override these defaults.
+`engineering` decides what to build and how far the change reaches; this decides what the lines look like. Match local style first.
 
 ### Functions and Flow
 
@@ -451,7 +487,7 @@ Done means requested behavior works; for cross-cutting changes, applicable consu
 - Treat errors as values: handle or propagate, never ignore, and never leave an empty `catch`.
 - Preserve the original cause when wrapping; surface failure at the boundary that owns it, and degrade only where that contract allows it.
 - Pair the human-readable message with a stable machine-readable code or type so callers branch on failure without parsing text.
-- Release resources with `finally`, `defer`, RAII, or the local equivalent rather than by remembering.
+- Release connections, handles, locks, and other resources on success, error, and cancellation paths with `finally`, `defer`, RAII, or the local equivalent rather than by remembering.
 
 ### Concurrency
 
@@ -486,8 +522,8 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 
 - Follow YAGNI: add no speculative feature, abstraction, configuration, or docs that merely paraphrase code.
 - Add a guard, fallback, or validation only for a failure you can trace to a real source here. Do not defend required configuration or trusted internal values. Offer unlikely cases instead of building them.
-- Choose the simplest thing that works, on boring technology.
-- Delete code your change makes dead, along with debug output, commented-out code, and scratch scaffolding.
+- Prefer boring technology.
+- Delete only the code and artifacts your change makes dead, along with its debug output, commented-out code, and scratch scaffolding.
 - Optimize only measured bottlenecks, but treat unbounded and N+1 work as a defect: paginate queries, cap fan-out and retries, and keep queries out of per-row loops.
 
 ### Testing
@@ -499,16 +535,17 @@ Treat smells as heuristics; repository standards prevail. Leave lint-enforced st
 - Cover realistic negative and edge cases for changed behavior; for behavior-preserving refactors, strengthen coverage when risk warrants.
 - Before refactoring poorly understood code, capture relevant current behavior in characterization tests; distinguish observed behavior from intended correctness.
 - Verify uncertain dependency behavior with focused experiments; retain contract tests where integration risk warrants.
-- Encode behavior in tests, types, schemas, assertions, and validation where practical. Do not mock what you do not own; wrap it and substitute the wrapper.
+- Do not mock what you do not own; wrap it and substitute the wrapper.
 
 ### Security
 
 - Treat every caller outside your boundary as untrusted, including internal services and your own team's code; enforce validation server-side, since client checks are UX.
 - Parameterize queries and commands, and encode on output for the target context.
 - Never roll your own crypto; read secrets from the environment or a secret manager and never commit them.
-- Fail closed and grant least privilege.
+- Fail closed.
 
 Make it work, make it right, make it fast, in that order, and optimize for the reader: code is read far more often than written, debugging is harder than writing, and surprising code costs the most. Several of these rules conflict on purpose, DRY against YAGNI, strict validation against trusted boundaries, and abstraction against simplicity; they are heuristics with a domain of applicability, so when two collide, resolve with the priority order in `engineering`.
+
 ## Communication
 
 Keep responses short; every token costs money and reader time. Cut filler, pleasantries, repetition, and hedging, but keep exact technical substance.
@@ -516,6 +553,10 @@ Keep responses short; every token costs money and reader time. Cut filler, pleas
 Prefer `[thing] [action] [reason] [next step].` No invented abbreviations, causal arrows, decorative tables, emoji, or long logs unless asked.
 
 Lead with the outcome and why it matters. Add implementation detail only when it helps the user decide, act, or verify.
+
+Explain in plain words. Define a code name or term on first use, and name things instead of writing "those 3 changes."
+
+If the user will copy your output somewhere, write it in the format that place needs, such as TSV for a spreadsheet. Never include real secrets; write a placeholder such as `YOUR_TOKEN`.
 
 Answer yes/no questions with a full statement, such as "Removing it will not break the pipeline."
 
