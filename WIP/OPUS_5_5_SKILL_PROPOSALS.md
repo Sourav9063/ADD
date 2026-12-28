@@ -2,7 +2,7 @@
 
 > Maintenance (2026-11-08): the [ASTRA plan](../agents/plans/ASTRA_IMPROVEMENT.md) updates this draft's live targets for scoped learning, repeated-correction diagnosis, enforcement evidence, behavioral verification, incremental tests, and guidance evaluation. Rebase future proposals on the canonical skills; this draft does not override those changes.
 
-> Maintenance (2026-12-28): the user approved edits based on the Claude Code best practices and Opus 5.6 prompting pages. Proposal 1's main change is now live in `engineering`; its optional cuts stay rejected by repository memory. `communication`, `project-memory`, `spec-driven-development`, and `reviewing-changes` also changed. Rebase the other proposals on the live skills. Later that day all target skills were [compacted](../agents/knowledge/agent-guidance-rationale.md#compaction-2026-12-28), so quoted wording below may no longer match.
+> Maintenance (2026-12-28): the user approved edits based on the Claude Code best practices and Opus 5.6 prompting pages. Proposal 1's main change is now live in `engineering`; its optional cuts stay rejected by repository memory. `communication`, `project-memory`, `spec-driven-development`, and `reviewing-changes` also changed. Rebase the other proposals on the live skills. A same-day compaction of the target skills was [reverted](../agents/knowledge/agent-guidance-rationale.md#compaction-reverted-2026-12-28).
 
 # Opus 5.5 Skill Proposals
 

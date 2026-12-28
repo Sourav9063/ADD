@@ -5,8 +5,8 @@
 - `.github/workflows/embed-agents.yml` generates `AGENTS_STANDALONE.md` from the skills with `scripts/build-standalone.sh`, then embeds it in `README.md`; edit neither the bundle nor the README block manually.
 - Preserve the repository's lightweight, judgment-driven, vendor-neutral SDD model. Add mandatory workflow machinery only after an explicit repository-wide decision.
 - Design ADD around the working repository as the agent's persistent learning environment: turn corrections and verified outcomes into scoped guidance or executable enforcement, while core skills supply technical and engineering judgment.
-- Edit core ADD for maintainability, not token count: give each rule one owner, remove repetition and no-ops, and do not reword working guidance only to shorten it. Keep changes surgical, keep external-source additions information-dense, and retain useful detail. Favor existing typed contracts and UI primitives; keep guidance framework-neutral.
-- Preserve engineering's senior-review and "impress" expectations during token-efficiency edits. Coding's Structure, Smells, and Restraint sections may be compacted, but keep every named smell and rule.
+- Edit core ADD for maintainability, not token count: give each rule one owner, remove repetition and no-ops, and do not compact working guidance or fold its bullet points into denser prose. Keep changes surgical, keep external-source additions information-dense, and retain useful detail. Favor existing typed contracts and UI primitives; keep guidance framework-neutral.
+- Preserve engineering's senior-review and "impress" expectations, and every named smell and rule in coding's Structure, Smells, and Restraint sections.
 - Preserve explicit "decisions and do/don't rules" wording when describing memory and knowledge scope.
 - Keep the skill catalog limited to the user's original work; use external skill collections as inspiration, not copied content.
 - When refreshing external guidance, unchanged catalog counts, URLs, or sitemap dates do not prove unchanged content; inspect user-named topics and relevant site sections before declaring coverage complete.

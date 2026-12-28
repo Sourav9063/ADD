@@ -25,9 +25,15 @@
 - Review findings accept concrete source-supported execution paths when runtime access is unavailable. Distinguishing that evidence from observed failures keeps real risks reportable without inventing a reproduction.
 - The [November refinements](../plans/knowledge-memory-plan-refinements.md) address observed topic-rule leakage, tutorial bulk, and ambiguous plan history. Preserve the distinction between intended contracts and current implementation, and keep historical acceptance and verification evidence when later work supersedes a plan.
 
-## Compaction (2026-12-28)
+## Compaction Reverted (2026-12-28)
 
-At the user's request, all seven `agent-driven-development/` and `agent-driven-review/` skill bodies were rewritten more densely; the wordier originals are in commit `1c04e18`. Rules that differ from a model's defaults keep full sentences. Well-known practice, such as concurrency, error handling, and vulnerability classes, is reduced to cue words because naming it is enough. `reviewing-changes` points its design risks at `engineering` and `coding` instead of restating them. With the user's permission, `coding`'s Structure, Smells, and Restraint sections were then compacted too, keeping every named smell. Skill descriptions were rewritten to open with when to load, because Claude Code sessions in the user's projects edited code without loading `coding` or `engineering`; `coding` now names shell edits, and `engineering` names CI, branching, and audits. Kept verbatim: `engineering`'s senior-review and "impress" lines and "Questions Are Read-Only". A follow-up review found the token saving worth only cents per session, so the lasting reasons are clearer triggers and one owner per rule: resource release and duplicated knowledge belong to `coding`; least privilege, cohesion, simplicity, override order, and out-of-scope findings belong to `engineering`; reading `MEMORY.md` belongs to `project-memory`. That pass also restored rules the rewrite had lost or distorted. `coding` deliberately repeats two short cues, cohesion and coupling, and fixing within scope, because it can load without `engineering`. The standalone bundle is now generated from the skills because hand mirroring doubled every edit. No trigger or behavioral comparison was run; if a rule starts being missed, restore its fuller wording first.
+All seven `agent-driven-development/` and `agent-driven-review/` skill bodies were rewritten more densely (commit `90b4dd8`). After reviewing the result, the user preferred the fuller, point-form text, so the bodies were restored from commit `27b1b84`. The token saving was worth only cents per session, and the rewrite had lost or distorted several rules. These improvements were kept:
+
+- **Descriptions** open with when to load, because sessions in the user's projects edited code without loading `coding` or `engineering`. `coding` names shell edits; `engineering` names CI, branching, and audits.
+- **One owner per rule:** resource release, duplicated knowledge, and deleting code a change makes dead belong to `coding`; least privilege, simplicity, override order, and out-of-scope findings belong to `engineering`; reading `MEMORY.md` belongs to `project-memory`.
+- **Generated bundle:** `AGENTS_STANDALONE.md` is built from the skills because hand mirroring doubled every edit.
+
+No trigger or behavioral comparison was run.
 
 ## Avoided Duplication
 

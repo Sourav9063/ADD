@@ -5,24 +5,27 @@ description: Read `agents/MEMORY.md` before non-trivial work. Load this the mome
 
 ## Memory
 
-`agents/MEMORY.md` holds repository-wide decisions and do/don't rules that defaults do not supply. Read it before non-trivial work. It binds, below `AGENTS.md` and narrower scoped instructions. If a new instruction conflicts with a rule, raise it and settle it before acting; never pick a side silently.
+`agents/MEMORY.md` holds the repository-wide rules taught here that defaults do not supply. Read it with `AGENTS.md`, or the `CLAUDE.md` or `GEMINI.md` pointer where a project uses one, before non-trivial work; treat it as binding but subordinate to `AGENTS.md` and to narrower scoped instructions. When a new instruction conflicts with a recorded rule, raise it immediately and settle it before acting; never pick a side silently.
 
-Rules spanning unrelated tasks go in MEMORY; feature and subsystem rules, even from corrections, go to `agents/knowledge/`; execution state goes to `agents/plans/`. Point, do not duplicate. Example: Git ownership in MEMORY; CRM update constraints in knowledge.
+Keep rules spanning unrelated project tasks in MEMORY; route feature, integration, and subsystem decisions and do/don't rules to topic knowledge, including corrections. Add conditional pointers without duplicating rules. Example: Git ownership in MEMORY; CRM update constraints in knowledge.
 
 ### Loop
 
-1. Notice a correction, rejected pattern, repeated instruction, stated preference, or verified repository-wide decision that generalizes past this task.
-2. Fix the work it names.
-3. Write the rule before resuming the interrupted task, and apply it for the rest of the session.
+Learn inside the session, not after it:
 
-A repeated correction is a memory failure: say so, find whether the rule was missing, unloaded, misunderstood, inapplicable, or contradicted, and fix that cause rather than adding emphasis or a duplicate.
+1. Notice the signal: a correction, rejected pattern, repeated instruction, stated preference, or verified repository-wide decision. Confirm it generalizes past the current task and select its owning scope.
+2. Fix the work the correction names; the entry prevents the next occurrence, not this one.
+3. Write the rule before resuming the task the signal interrupted.
+4. Apply it for the rest of the session.
 
-For recurring mechanically preventable failures, propose ownership, type, validation, lint, test, hook, or permission-rule enforcement; implement only within authorized scope. Verify that it rejects an invalid case and accepts a valid one, then remove the redundant prose.
+A repeated correction is a memory failure, not a one-off: record or refine the rule that session and say that you did. Check whether the existing rule was loaded, understood, applicable, and consistent with other instructions; fix the demonstrated cause rather than merely strengthening wording or duplicating guidance.
 
-Existing patterns alone are not a preference: keep guesses out, and promote a lesson beyond its project only by explicit decision.
+Propose ownership, type, validation, lint, test, hook, or permission-rule enforcement for recurring mechanically preventable failures; implement only within authorized scope. Verify that added enforcement rejects a representative invalid case and accepts the intended valid case, then remove prose it makes redundant.
 
-### Entries
+Keep inferred lessons within their verified scope. Repeated existing patterns alone do not establish a preference; promote a local lesson beyond its project only by explicit decision. Uncertain inferences remain investigation, not binding memory.
 
-One imperative line: the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent." Record the rule, not the incident; no task details, implementation specifics, or secrets. When the user overrides a rule, narrow or delete it and say which.
+Record the rule, not the incident: one imperative line naming the trigger and the required or forbidden behavior, for example "Do not add explanatory comments; let names and structure carry intent." Drop apology, narration, and rationale that does not change when the rule applies. Update stale or conflicting entries: a user overriding a rule is a signal too, so narrow the entry to its real scope or delete it, and say which. Never store task details, guesses, implementation specifics, or secrets; domain facts go to `agents/knowledge/`, execution state to `agents/plans/`.
 
-Past ~50 lines or on repetition, compress that session without relaxing any rule: merge entries into the strictest, narrowest wording, delete what another guide, skill, schema, linter, test, or later decision covers, and move domain facts to knowledge. Report each merge and deletion with a reason; when unsure, keep and ask.
+### Compression
+
+Past ~50 lines or on repetition, compress that session, rewriting wording, never relaxing a rule. Merge entries governing one decision into the strictest, narrowest wording; delete what `AGENTS.md`, a skill, schema, linter, test, or a later decision now covers; move domain facts to `agents/knowledge/`; cut examples and rationale; keep each entry to one line. Report merges and deletions with a one-line reason; when relevance is unclear, keep and ask.
